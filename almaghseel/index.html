@@ -224,10 +224,29 @@ nav.lt .links a{color:#33495a}nav.lt .lang{color:var(--navy)}nav.lt .mk small{co
 @media(max-width:760px){.fq{grid-template-columns:minmax(0,1fr)}.fc.parts ul{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section id="services"><div class="wrap">
-<h2 class="rv" data-ar='إصلاح المكيّفات في <em class="h">العين</em>'>A/C repair in <em class="h">Al Ain</em></h2>
-<p class="rv" style="max-width:60ch;margin-bottom:34px">What we fix, the parts we work on, how a visit works and where we go.</p>
+<h2 class="rv" data-ar='خدماتنا في <em class="h">العين</em>'>Our services in <em class="h">Al Ain</em></h2>
+<p class="rv" style="max-width:60ch;margin-bottom:34px">Repair, maintenance, installation and annual contracts, plus everything you need to know before booking a repair.</p>
+<style>
+.svs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:28px}
+.sv{position:relative;border-radius:22px;padding:22px;background:#fff;border:1px solid var(--line);display:flex;flex-direction:column;gap:10px;scroll-margin-top:100px;transition:transform .3s,box-shadow .3s;overflow:hidden}
+.sv::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,var(--hot),var(--cool));transform:scaleX(0);transform-origin:0 50%;transition:transform .4s}
+.sv:hover{transform:translateY(-5px);box-shadow:0 18px 40px -24px rgba(11,46,68,.45)}.sv:hover::before,.sv:target::before{transform:scaleX(1)}
+.sv:target{box-shadow:0 0 0 2px var(--cool),0 18px 40px -24px rgba(11,46,68,.45)}
+.sv .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--mist);color:var(--navy)}
+.sv .ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sv h3{margin:0;font-size:19px}.sv p{margin:0;font-size:14.5px}
+.sv a{margin-top:auto;padding-top:6px;font-weight:600;font-size:15px;color:var(--hot);text-decoration:none}.sv a:hover{text-decoration:underline}
+#faq-repair{scroll-margin-top:100px}
+@media(max-width:1000px){.svs{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.svs{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="svs">
+<div class="sv rv" id="repair"><span class="ic"><svg viewBox="0 0 24 24"><path d="M14 6a4 4 0 0 0 5 5l-8 8a2 2 0 0 1-3-3l8-8a4 4 0 0 1-2-2z"/></svg></span><h3>A/C repair</h3><p>Inspection when an A/C is cooling weakly or has stopped, is leaking water, making noise or losing airflow.</p><a href="#faq-repair">See what we fix →</a></div>
+<div class="sv rv" id="maintenance"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M12 10c0-4 2-7 5-6s1 5-3 6M14 12c4 0 7 2 6 5s-5 1-6-3M12 14c0 4-2 7-5 6s-1-5 3-6M10 12c-4 0-7-2-6-5s5-1 6 3"/></svg></span><h3>Maintenance &amp; cleaning</h3><p>Cleaning and inspection of central and split units: filters, condenser coils, drain lines, fans and internal parts.</p><a href="#quote" data-subject="3">Book maintenance →</a></div>
+<div class="sv rv" id="installation"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="9" rx="2"/><path d="M7 19l1-4M17 19l-1-4M7 11h10"/></svg></span><h3>Supply &amp; installation</h3><p>A suitable unit with mounting, piping, wiring, testing and commissioning for homes, villas, shops and workplaces.</p><a href="#quote" data-subject="0">Get an installation quote →</a></div>
+<div class="sv rv" id="amc"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M8 15l3 3 5-5"/></svg></span><h3>Annual maintenance contracts</h3><p>Scheduled visits or an annual maintenance contract (AMC) for homes, portfolios and workplaces.</p><a href="#quote" data-subject="3">Ask about an AMC →</a></div>
+</div>
 <div class="fq">
-<article class="fc f1 rv"><span class="ic"><svg viewBox="0 0 24 24"><path d="M14 6a4 4 0 0 0 5 5l-8 8a2 2 0 0 1-3-3l8-8a4 4 0 0 1-2-2z"/></svg></span>
+<article class="fc f1 rv" id="faq-repair"><span class="ic"><svg viewBox="0 0 24 24"><path d="M14 6a4 4 0 0 0 5 5l-8 8a2 2 0 0 1-3-3l8-8a4 4 0 0 1-2-2z"/></svg></span>
 <h3>What A/C problems does Al Maghseel repair?</h3>
 <p>Al Maghseel repairs split and central air conditioners that are not cooling, leaking water, noisy, tripping the breaker or losing refrigerant.</p>
 <ul><li><b>A/C not cooling or cooling weakly:</b> airflow, refrigerant, thermostat and compressor checks.</li><li><b>Water leaking from the indoor unit:</b> blocked drain line, drain tray, hoses and seals.</li><li><b>Unusual noise or vibration:</b> fan blade, fan motor and blower inspection.</li><li><b>A/C not starting or tripping the breaker:</b> capacitor, contactor, wiring and control-board (PCB) faults.</li><li><b>Refrigerant (gas) leaks:</b> leak testing, repair and refill.</li><li><b>Thermostat and sensor faults:</b> wrong temperature readings or the unit switching on and off.</li></ul>
@@ -246,7 +265,7 @@ nav.lt .links a{color:#33495a}nav.lt .lang{color:var(--navy)}nav.lt .mk small{co
 <article class="fc f4 rv"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>
 <h3>Where is AC repair available?</h3>
 <p>AC repair is available in Al Ain, where the team is based at 32 Al Wakalat 7 St in the Industrial Area. Requests from other emirates are also accepted; visit availability is confirmed for your location before a technician is dispatched.</p>
-<div class="addr"><a class="btn" href="https://maps.app.goo.gl/d7yFxW5A99gehHrK7">Get directions</a><a class="btn w" href="https://www.almaghseel.com/ac-repair-al-ain/">A/C repair page</a></div></article>
+<div class="addr"><a class="btn" href="https://maps.app.goo.gl/d7yFxW5A99gehHrK7">Get directions</a><a class="btn w" href="#quote" data-subject="1">Book a repair</a></div></article>
 </div>
 </div></section>
 
@@ -518,10 +537,10 @@ footer p,footer a{color:#cfdbe2;font-size:15px}footer b{color:#fff;display:block
 <div><a class="mk" href="#top"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 2a20 20 0 0 0 0 40z" fill="#db6248"/><path d="M22 2a20 20 0 0 1 0 40z" fill="#7bbcbc"/><path d="M12 30V15l10 9 10-9v15" fill="none" stroke="#fff" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/></svg><span><b style="margin:0">AL MAGHSEEL</b><small>CENTRAL AIR CONDITIONING</small></span></a>
 <p style="margin-top:24px"><b>Head office</b>32 Al Wakalat 7 St, Industrial Area, Al Aras, Al Ain, Abu Dhabi, UAE<br><a href="https://maps.app.goo.gl/d7yFxW5A99gehHrK7">Get directions</a></p>
 <p><b>Contact</b>050 673 4821 · WhatsApp 056 580 1921<br>service@almaghseel.com</p></div>
-<div class="fl"><b>Services</b><a href="https://www.almaghseel.com/ac-repair-al-ain/">A/C repair</a><a href="https://www.almaghseel.com/ac-maintenance-al-ain/">Maintenance &amp; cleaning</a><a href="https://www.almaghseel.com/ac-installation-al-ain/">Supply &amp; installation</a><a href="#quote">Annual maintenance contracts</a></div>
+<div class="fl"><b>Services</b><a href="#repair">A/C repair</a><a href="#maintenance">Maintenance &amp; cleaning</a><a href="#installation">Supply &amp; installation</a><a href="#amc">Annual maintenance contracts</a></div>
 <div class="fl"><b>Company</b><a href="#about">About</a><a href="#projects">Projects</a><a href="#areas">Service areas</a><a href="#quote">Get a quote</a></div>
 </div>
-<div class="fb"><span>© Al Maghseel Central Air Conditioner Est. · Al Ain, UAE</span><span><a href="https://www.almaghseel.com/privacy/">Privacy</a> · <a href="https://www.almaghseel.com/terms/">Terms</a></span></div>
+<div class="fb"><span>© Al Maghseel Central Air Conditioner Est. · Al Ain, UAE</span><span><a href="#top">Back to top ↑</a></span></div>
 </div></footer>
 
 <script>window.LOGOS={};LOGOS['Mitsubishi Electric']=`<svg viewBox="6.45 6.95 780.6 228.28"><g fill="#f00"><path d="M94 233H7l43-75h87"/><path d="M181 233h87l-43-75h-87"/><path d="M181 82 138 7l-43 75 43 75"/></g><path d="M307 201h35v-13h-35v-16h39v-13h-54v73h55V220h-40"/><path d="m306 94 15 54h14l15-54v54h14V75h-21l-15 51-15-51h-21v73h14"/><path d="M627 148h15V75h-15v73z"/><path d="M639 233h15v-73h-15v73z"/><path d="M772 148h15V75h-15v73z"/><path d="M371 148h15V75h-15v73z"/><path d="M751 104h-29V75h-14v73h14V116h29v32h14V75h-14"/><path d="M407 148h15V88h18V75h-51v13h18"/><path d="M541 233h15v-60h18v-13h-51v13h18"/><path d="M531 150c19 0 29-9 29-25V75h-15v51c0 6-5 12-14 12-11 0-14-6-14-12V75h-14v50c0 18 11 25 29 25"/><path d="M420 201h35v-13h-35v-16h39v-13h-54v73h55V220h-40"/><path d="M598 87c4 0 9 4 9 9a9 9 0 0 1-9 9h-17V87h18zM597 137h-17v-21h17c6 0 11 4 11 11 0 6-5 11-11 11m-17 11h21c14 0 22-8 22-20 0-9-7-17-14-19 6-2 11-8 11-16 0-11-8-18-23-18H565v73"/><path d="M592 193V173h18c6 0 10 4 10 10 0 4-3 10-9 10h-18zm29 6c6-2 13-8 13-18 0-13-9-20-24-20h-33v73h15v-29h12c8 0 12 4 13 9 1 6 1 14 3 20h15c-1-6-2-13-3-19-0-10-6-14-11-16"/><path d="M367 160h-15v73h49V220h-34"/><path d="M465 117c12 2 18 4 18 11 0 5-5 9-14 9s-15-6-15-12H440c0 13 8 24 30 24 20 0 29-11 29-23 0-12-8-19-21-21-13-3-22-3-22-11 0-6 5-9 13-9 8 0 13 4 13 11h14c0-12-9-23-28-23-13 0-27 8-27 22 0 12 9 20 24 22"/><path d="M670 117c12 2 19 4 19 11 0 5-5 9-14 9-10 0-15-6-15-12h-14c0 13 8 24 30 24 20 0 29-11 29-23 0-12-8-19-21-21-13-3-22-3-22-11 0-6 5-9 13-9 9 0 13 4 13 11h14c0-12-9-23-28-23-13 0-27 8-27 22 0 12 9 20 24 22"/><path d="M493 222c-12 0-19-12-19-25 0-14 7-25 19-25 9 0 14 6 16 12h15c-3-14-14-25-31-25-22 0-34 17-34 38 0 21 12 38 34 38 17 0 29-10 31-26H509c-2 7-7 13-16 13"/><path d="M691 222c-12 0-19-12-19-25 0-14 7-25 19-25 9 0 14 6 16 12h15c-3-14-14-25-31-25-22 0-34 17-34 38 0 21 12 38 34 38 17 0 29-10 31-26h-15c-2 7-7 13-16 13"/></svg>`;
@@ -592,7 +611,7 @@ window.AR={
 "Head office":"المكتب الرئيسي","32 Al Wakalat 7 St, Industrial Area, Al Aras, Al Ain, Abu Dhabi, UAE":"32 شارع الوكالات 7، المنطقة الصناعية، العراص، العين، أبوظبي، الإمارات","050 673 4821 · WhatsApp 056 580 1921":"050 673 4821 · واتساب 056 580 1921",
 "A/C repair":"إصلاح المكيّفات","Maintenance & cleaning":"الصيانة والتنظيف","Supply & installation":"التوريد والتركيب","Annual maintenance contracts":"عقود الصيانة السنوية","Company":"الشركة","About":"من نحن",
 "© Al Maghseel Central Air Conditioner Est. · Al Ain, UAE":"© مؤسسة المغسيل للتكييف المركزي · العين، الإمارات","Privacy":"الخصوصية","Terms":"الشروط",
-"4.8 out of 5":"4.8 من 5","Wall-mounted split A/C unit":"وحدة تكييف سبليت جدارية","Breezy, the Al Maghseel assistant":"بريزي، مساعد المغسيل","Ask Breezy anything about your A/C…":"اسأل بريزي أي شيء عن مكيّفك…","Your question":"سؤالك","Send":"إرسال","Menu":"القائمة","Selected projects":"مشاريع مختارة","e.g. Al Hili, Al Ain":"مثال: الهيلي، العين","What is the A/C doing? Add the A/C type, model number or room count if you have it.":"ماذا يحدث للمكيّف؟ أضف نوع المكيّف أو رقم الموديل أو عدد الغرف إن وجد.","Previous review":"التقييم السابق","Next review":"التقييم التالي",
+"4.8 out of 5":"4.8 من 5","Wall-mounted split A/C unit":"وحدة تكييف سبليت جدارية","Breezy, the Al Maghseel assistant":"بريزي، مساعد المغسيل","Ask Breezy anything about your A/C…":"اسأل بريزي أي شيء عن مكيّفك…","Your question":"سؤالك","Send":"إرسال","Back to top ↑":"العودة للأعلى ↑","Repair, maintenance, installation and annual contracts, plus everything you need to know before booking a repair.":"الإصلاح والصيانة والتركيب والعقود السنوية، مع كل ما تحتاج معرفته قبل حجز الإصلاح.","Inspection when an A/C is cooling weakly or has stopped, is leaking water, making noise or losing airflow.":"فحص المكيّف عندما يكون تبريده ضعيفاً أو متوقفاً، أو يتسرب منه الماء، أو يصدر ضجيجاً، أو يضعف تدفق الهواء.","See what we fix →":"اعرف ما نصلحه ←","Cleaning and inspection of central and split units: filters, condenser coils, drain lines, fans and internal parts.":"تنظيف وفحص المكيّفات المركزية والسبليت: الفلاتر وملفات المكثف وخطوط التصريف والمراوح والقطع الداخلية.","Book maintenance →":"احجز صيانة ←","A suitable unit with mounting, piping, wiring, testing and commissioning for homes, villas, shops and workplaces.":"وحدة مناسبة مع التثبيت والأنابيب والتمديدات الكهربائية والاختبار والتشغيل للمنازل والفلل والمحلات وأماكن العمل.","Get an installation quote →":"اطلب عرض سعر للتركيب ←","Scheduled visits or an annual maintenance contract (AMC) for homes, portfolios and workplaces.":"زيارات مجدولة أو عقد صيانة سنوي للمنازل والمحافظ العقارية وأماكن العمل.","Ask about an AMC →":"اسأل عن عقد الصيانة ←","Book a repair":"احجز إصلاحاً","Annual maintenance contracts":"عقود الصيانة السنوية","Menu":"القائمة","Selected projects":"مشاريع مختارة","e.g. Al Hili, Al Ain":"مثال: الهيلي، العين","What is the A/C doing? Add the A/C type, model number or room count if you have it.":"ماذا يحدث للمكيّف؟ أضف نوع المكيّف أو رقم الموديل أو عدد الغرف إن وجد.","Previous review":"التقييم السابق","Next review":"التقييم التالي",
 "WhatsApp 056 580 1921":"واتساب 056 580 1921","Email service@almaghseel.com":"البريد service@almaghseel.com","Please add your name so the team knows who to reply to.":"يرجى إضافة اسمك ليعرف الفريق لمن يرد.","Your request is ready.":"طلبك جاهز.","Open in WhatsApp":"افتح في واتساب","Copy text":"نسخ النص",
 "I called for AC maintenance and it was a good experience — they were knowledgeable and delivered the service quickly, even at midnight.":"I called for AC maintenance and it was a good experience — they were knowledgeable and delivered the service quickly, even at midnight."
 };
@@ -633,6 +652,7 @@ const ob=new IntersectionObserver(es=>{if(es[0].isIntersecting){restart();ob.dis
 const $=id=>document.getElementById(id);
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const pre=$('pre');setTimeout(()=>pre.classList.add('done'),still?0:1400);setTimeout(()=>pre.remove(),still?0:2600);
+document.addEventListener('click',e=>{const a=e.target.closest('[data-subject]');if(a){const s=$('fs');if(s)s.selectedIndex=+a.dataset.subject}});
 const nav=$('nav'),prog=$('prog'),hero=$('top'),bg=$('burger');
 const setMenu=o=>{nav.classList.toggle('open',o);bg.setAttribute('aria-expanded',o)};
 bg.onclick=()=>setMenu(!nav.classList.contains('open'));
