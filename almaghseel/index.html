@@ -44,6 +44,48 @@ html[lang=ar] .grow,html[lang=ar] .chips{direction:rtl}
 @media(max-width:1240px){.links a[href="#projects"],.links a[href="#brands"]{display:none}}
 @media(max-width:1060px){.links a[href="#areas"]{display:none}}
 html[lang=ar] svg{direction:ltr}
+
+.burger{display:none;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);cursor:pointer;flex-direction:column;justify-content:center;align-items:center;gap:6px;flex:none}
+.burger span{display:block;width:18px;height:2px;border-radius:2px;background:currentColor;transition:transform .3s}
+nav.open .burger span:first-child{transform:translateY(4px) rotate(45deg)}nav.open .burger span:last-child{transform:translateY(-4px) rotate(-45deg)}
+nav.lt .burger{border-color:var(--line);background:#fff}
+nav .bar{position:relative}
+.stage svg .flap{transform-box:fill-box;transform-origin:50% 0;transform:rotate(calc((1 - var(--heat))*-4deg))}
+@media(max-width:940px){
+.burger{display:flex}
+.links{display:none!important;position:absolute;top:calc(100% + 10px);left:0;right:0;flex-direction:column;gap:4px;padding:12px;border-radius:24px;background:rgba(6,12,20,.94);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 24px 60px -20px rgba(0,0,0,.6)}
+nav.open .links{display:flex!important;animation:drop .3s ease-out}
+@keyframes drop{from{opacity:0;transform:translateY(-8px)}}
+.links a,.links a[href]{display:flex!important;align-items:center;min-height:48px;padding:0 16px;border-radius:14px;font-size:17px;color:#fff}
+.links a:hover{background:rgba(255,255,255,.08)}
+.links a.ai{align-self:stretch;justify-content:flex-start}
+nav.lt .links{background:rgba(255,255,255,.97);border-color:var(--line)}nav.lt .links a{color:var(--navy)}nav.lt .links a:hover{background:var(--mist)}
+}
+@media(max-width:560px){
+nav{top:10px}nav .bar{gap:8px;padding:7px 7px 7px 10px}
+nav .btn.pill{display:none}
+.mk svg{width:36px;height:36px}.mk b{font-size:16px}
+button.lang{min-height:44px;padding:0 12px;font-size:14px}
+.hero{padding-top:104px}
+.hero h1{font-size:clamp(32px,9vw,44px)}
+.stage{padding:18px;gap:14px}
+.pw{flex-wrap:wrap}
+.ctas .btn{flex:1 1 auto}
+section{padding:56px 0}
+.fc{padding:22px;border-radius:24px}
+.bot{min-height:440px;max-height:520px}
+.urg{padding:18px;border-radius:26px}
+.word{font-size:clamp(34px,11vw,60px)}
+.nums{gap:20px 14px}
+.cinfo{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cinfo a{padding:12px 10px;text-align:center;font-size:13px}.cinfo a b{font-size:13px;overflow-wrap:anywhere}
+.score b{font-size:64px}
+.sbox{padding:22px}
+.q blockquote{font-size:19px}
+.em{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.em span{padding:10px 12px;font-size:14px}
+}
+html[lang=ar] .links a.ai{justify-content:flex-start}
 </style>
 </head>
 <body>
@@ -128,8 +170,9 @@ nav.lt .links a{color:#33495a}nav.lt .lang{color:var(--navy)}nav.lt .mk small{co
 <i id="prog" aria-hidden="true"></i>
 <nav id="nav"><div class="wrap"><div class="bar">
 <a class="mk" href="#top"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 2a20 20 0 0 0 0 40z" fill="#db6248"/><path d="M22 2a20 20 0 0 1 0 40z" fill="#7bbcbc"/><path d="M12 30V15l10 9 10-9v15" fill="none" stroke="#fff" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/></svg><span><b>AL MAGHSEEL</b><small>CENTRAL AIR CONDITIONING</small></span></a>
-<div class="links"><a href="#services">Services</a><a href="#brands">Brands</a><a href="#projects">Projects</a><a href="#areas">Service areas</a><a class="ai" href="#support"><i></i>24/7 AI support</a><a href="#quote">Contact</a></div>
+<div class="links" id="menu"><a href="#services">Services</a><a href="#brands">Brands</a><a href="#projects">Projects</a><a href="#areas">Service areas</a><a class="ai" href="#support"><i></i>24/7 AI support</a><a href="#quote">Contact</a></div>
 <button class="lang" id="langb" type="button" lang="ar">العربية</button>
+<button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
 <a class="btn pill" href="#quote">Get a quote</a>
 </div></div></nav>
 
@@ -549,7 +592,7 @@ window.AR={
 "Head office":"المكتب الرئيسي","32 Al Wakalat 7 St, Industrial Area, Al Aras, Al Ain, Abu Dhabi, UAE":"32 شارع الوكالات 7، المنطقة الصناعية، العراص، العين، أبوظبي، الإمارات","050 673 4821 · WhatsApp 056 580 1921":"050 673 4821 · واتساب 056 580 1921",
 "A/C repair":"إصلاح المكيّفات","Maintenance & cleaning":"الصيانة والتنظيف","Supply & installation":"التوريد والتركيب","Annual maintenance contracts":"عقود الصيانة السنوية","Company":"الشركة","About":"من نحن",
 "© Al Maghseel Central Air Conditioner Est. · Al Ain, UAE":"© مؤسسة المغسيل للتكييف المركزي · العين، الإمارات","Privacy":"الخصوصية","Terms":"الشروط",
-"4.8 out of 5":"4.8 من 5","Wall-mounted split A/C unit":"وحدة تكييف سبليت جدارية","Breezy, the Al Maghseel assistant":"بريزي، مساعد المغسيل","Ask Breezy anything about your A/C…":"اسأل بريزي أي شيء عن مكيّفك…","Your question":"سؤالك","Send":"إرسال","Selected projects":"مشاريع مختارة","e.g. Al Hili, Al Ain":"مثال: الهيلي، العين","What is the A/C doing? Add the A/C type, model number or room count if you have it.":"ماذا يحدث للمكيّف؟ أضف نوع المكيّف أو رقم الموديل أو عدد الغرف إن وجد.","Previous review":"التقييم السابق","Next review":"التقييم التالي",
+"4.8 out of 5":"4.8 من 5","Wall-mounted split A/C unit":"وحدة تكييف سبليت جدارية","Breezy, the Al Maghseel assistant":"بريزي، مساعد المغسيل","Ask Breezy anything about your A/C…":"اسأل بريزي أي شيء عن مكيّفك…","Your question":"سؤالك","Send":"إرسال","Menu":"القائمة","Selected projects":"مشاريع مختارة","e.g. Al Hili, Al Ain":"مثال: الهيلي، العين","What is the A/C doing? Add the A/C type, model number or room count if you have it.":"ماذا يحدث للمكيّف؟ أضف نوع المكيّف أو رقم الموديل أو عدد الغرف إن وجد.","Previous review":"التقييم السابق","Next review":"التقييم التالي",
 "WhatsApp 056 580 1921":"واتساب 056 580 1921","Email service@almaghseel.com":"البريد service@almaghseel.com","Please add your name so the team knows who to reply to.":"يرجى إضافة اسمك ليعرف الفريق لمن يرد.","Your request is ready.":"طلبك جاهز.","Open in WhatsApp":"افتح في واتساب","Copy text":"نسخ النص",
 "I called for AC maintenance and it was a good experience — they were knowledgeable and delivered the service quickly, even at midnight.":"I called for AC maintenance and it was a good experience — they were knowledgeable and delivered the service quickly, even at midnight."
 };
@@ -590,7 +633,12 @@ const ob=new IntersectionObserver(es=>{if(es[0].isIntersecting){restart();ob.dis
 const $=id=>document.getElementById(id);
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const pre=$('pre');setTimeout(()=>pre.classList.add('done'),still?0:1400);setTimeout(()=>pre.remove(),still?0:2600);
-const nav=$('nav'),prog=$('prog'),hero=$('top');
+const nav=$('nav'),prog=$('prog'),hero=$('top'),bg=$('burger');
+const setMenu=o=>{nav.classList.toggle('open',o);bg.setAttribute('aria-expanded',o)};
+bg.onclick=()=>setMenu(!nav.classList.contains('open'));
+$('menu').addEventListener('click',e=>{if(e.target.closest('a'))setMenu(false)});
+document.addEventListener('click',e=>{if(!e.target.closest('nav'))setMenu(false)});
+addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
 const onS=()=>{nav.classList.toggle('lt',scrollY>hero.offsetHeight-80);const m=document.documentElement.scrollHeight-innerHeight;prog.style.transform=`scaleX(${m>0?scrollY/m:0})`};
 addEventListener('scroll',onS,{passive:true});onS();
 document.addEventListener('langchange',()=>{paint();pwl.textContent=T(on?'A/C on':'A/C off')});
