@@ -108,7 +108,7 @@ addEventListener('scroll',onS,{passive:true});onS();
 document.addEventListener('langchange',()=>{paint();pwl.textContent=T(on?'A/C on':'A/C off')});
 document.addEventListener('pointermove',e=>{const g=e.target.closest&&e.target.closest('.glass');if(!g)return;const r=g.getBoundingClientRect();g.style.setProperty('--mx',e.clientX-r.left+'px');g.style.setProperty('--my',e.clientY-r.top+'px')});
 const temp=$('temp'),mode=$('mode'),led=$('led'),pwb=$('pwb'),pwl=$('pwl'),darks=[...document.querySelectorAll('.dark')];let tv=31,on=false,timer=0;
-const paint=()=>{const k=((tv-21)/10).toFixed(2);darks.forEach(d=>d.style.setProperty('--heat',k));temp.innerHTML=tv+'<sup>°C</sup>';const hot=k>.5;mode.classList.toggle('hot',hot);mode.lastChild.textContent=T(hot?'Too hot':k>.15?'Cooling':'Cool & comfy');led.setAttribute('fill',on?'#10b981':'#db6248')};
+const paint=()=>{const k=((tv-21)/10).toFixed(2);darks.forEach(d=>d.style.setProperty('--heat',k));temp.innerHTML=tv+'<sup>°C</sup>';const hot=k>.5;mode.classList.toggle('hot',hot);mode.lastChild.textContent=T(hot?'Too hot':k>.15?'Cooling':'Cool & comfy');led&&led.setAttribute('fill',on?'#10b981':'#db6248')};
 const run=()=>{clearInterval(timer);timer=setInterval(()=>{tv+=on?-1:1;if(tv<=21||tv>=31){tv=Math.max(21,Math.min(31,tv));clearInterval(timer)}paint()},still?0:450)};
 const setOn=v=>{on=v;pwb.setAttribute('aria-pressed',v);pwl.textContent=T(v?'A/C on':'A/C off');if(still){tv=v?21:31;paint()}else run()};
 pwb.onclick=()=>setOn(!on);paint();setTimeout(()=>setOn(true),still?0:2400);
@@ -330,13 +330,13 @@ const heatNow = () => { const v = parseFloat(getComputedStyle(hero).getPropertyV
 /* a. cold air: once the A/C runs, frost drifts down from the vane, more as the room cools */
 if (stage && !still) {
   const cv = document.createElement('canvas'); cv.className = 'frost'; cv.setAttribute('aria-hidden', 'true'); stage.append(cv);
-  const ctx = cv.getContext('2d'), svg = stage.querySelector('svg'), P = [];
+  const ctx = cv.getContext('2d'), svg = document.getElementById('breeze-stage'), P = [];
   let raf = 0, shown = false, last = performance.now();
   const size = () => { const r = stage.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); cv.width = r.width * d; cv.height = r.height * d; ctx.setTransform(d, 0, 0, d, 0, 0); };
   const tick = (now) => {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     const cool = 1 - heatNow(), sr = stage.getBoundingClientRect(), vr = svg.getBoundingClientRect();
-    const x0 = vr.left - sr.left + vr.width * 0.17, x1 = vr.left - sr.left + vr.width * 0.83, y0 = vr.top - sr.top + vr.height * 0.44;
+    const x0 = vr.left - sr.left + vr.width * 0.44, x1 = vr.left - sr.left + vr.width * 0.72, y0 = vr.top - sr.top + vr.height * 0.5;
     for (let n = Math.random() < cool * 0.9 ? 2 : 0; n > 0; n--) P.push({ x: x0 + Math.random() * (x1 - x0), y: y0, vx: (Math.random() - 0.5) * 14, vy: 30 + Math.random() * 40, r: 0.8 + Math.random() * 1.8, life: 0, max: 1.6 + Math.random() * 1.4 });
     ctx.clearRect(0, 0, sr.width, sr.height);
     for (let i = P.length - 1; i >= 0; i--) {

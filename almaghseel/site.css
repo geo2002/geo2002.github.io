@@ -283,11 +283,6 @@ nav.lt .burger {
   border-color: var(--line);
   background: #fff
 }
-.stage svg .flap {
-  transform-box: fill-box;
-  transform-origin: 50% 0;
-  transform: rotate(calc((1 - var(--heat))*-4deg))
-}
 @media(max-width:940px) {
   .burger {
     display: flex
@@ -712,32 +707,6 @@ nav.lt .mk small {
   flex-direction: column;
   gap: 18px
 }
-.stage svg {
-  width: 100%;
-  height: auto
-}
-.flow path {
-  stroke: var(--cool);
-  stroke-width: 3;
-  fill: none;
-  stroke-linecap: round;
-  stroke-dasharray: 28 260;
-  animation: 2.6s linear infinite blow;
-  opacity: calc(1 - var(--heat)*.85);
-  transition: opacity .6s
-}
-.flow path:nth-child(2) {
-  animation-delay: -.6s
-}
-.flow path:nth-child(3) {
-  animation-delay: -1.3s
-}
-.flow path:nth-child(4) {
-  animation-delay: -1.9s
-}
-.flow path:nth-child(5) {
-  animation-delay: -.3s
-}
 @keyframes blow {
   from {
     stroke-dashoffset: 288
@@ -746,23 +715,10 @@ nav.lt .mk small {
     stroke-dashoffset: 0
   }
 }
-.heatw {
-  opacity: var(--heat);
-  transition: opacity .6s;
-  animation: 1.4s ease-in-out infinite alternate shim
-}
 @keyframes shim {
   to {
     transform: translateY(-6px)
   }
-}
-.flap {
-  transform-origin: 200px 126px;
-  transform: rotate(calc((1 - var(--heat))*-14deg));
-  transition: transform .8s
-}
-.led {
-  transition: fill .4s
 }
 .readout {
   display: flex;
@@ -2174,9 +2130,6 @@ footer b {
 #stage {
   box-shadow: inset 0 1px 0 rgba(255,255,255,.25),0 40px 80px -30px rgba(0,0,0,.7),0 0 0 1px rgba(95,208,208,.15),0 30px 120px -40px rgba(95,208,208,calc((1 - var(--heat,1)) * .55)),0 30px 120px -40px rgba(255,122,77,calc(var(--heat,1) * .5))
 }
-#stage > svg {
-  transform: translateZ(60px)
-}
 #stage .readout {
   transform: translateZ(40px)
 }
@@ -2340,41 +2293,6 @@ footer b {
   outline: 2px solid var(--cool);
   outline-offset: 2px
 }
-.breeze3d {
-  margin-top: 20px;
-  display: grid;
-  grid-template-columns: minmax(0,1.2fr) minmax(0,.8fr);
-  gap: 20px;
-  align-items: center;
-  border-radius: 28px;
-  padding: clamp(18px,3vw,30px);
-  background: #fff;
-  border: 1px solid var(--line);
-  box-shadow: 0 30px 60px -40px rgba(11,46,68,.45);
-  position: relative
-}
-.breeze3d #breeze-stage {
-  --hairline-plate: #fff;
-  --hairline-hi: var(--hot);
-  --hairline-edge: var(--navy);
-  --hairline-mid: #7bbcbc;
-  --hairline-lo: var(--line)
-}
-.breeze3d h3 {
-  margin: 0 0 8px
-}
-.breeze3d output {
-  display: block;
-  font-weight: 600;
-  font-size: clamp(44px, 5vw, 64px);
-  line-height: 1;
-  font-family: Outfit,Archivo,sans-serif;
-  background: linear-gradient(90deg,var(--hot),var(--cool));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  margin-top: 10px
-}
 #qf.t3d,
 .score.t3d {
   transform-style: preserve-3d
@@ -2392,9 +2310,6 @@ footer b {
   .svs .sv.rv.in,
   .svs:hover .sv.rv.in {
     transform: none
-  }
-  .breeze3d {
-    grid-template-columns: minmax(0,1fr)
   }
 }
 @media (prefers-reduced-motion:reduce) {
@@ -2470,11 +2385,23 @@ footer b {
 .pwb { gap: 12px; padding: 0 6px 0 16px; }
 .pwb #pwl { order: 1; }
 .pwb b { order: 2; position: relative; display: block; width: 60px; height: 32px; border-radius: 999px; background: rgba(255, 255, 255, .12); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25); transition: background .35s, box-shadow .35s; }
-.pwb b::before { content: ""; position: absolute; top: 3px; inset-inline-start: 3px; width: 26px; height: 26px; border-radius: 50%; background: var(--hot); box-shadow: 0 2px 6px rgba(0, 0, 0, .4); transition: transform .4s cubic-bezier(.3, 1.4, .5, 1), background .35s, box-shadow .35s; }
-.pwb svg { position: absolute; top: 8px; inset-inline-start: 8px; z-index: 1; transition: transform .4s cubic-bezier(.3, 1.4, .5, 1); }
+.pwb b::before { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: var(--hot); box-shadow: 0 2px 6px rgba(0, 0, 0, .4); transition: transform .4s cubic-bezier(.3, 1.4, .5, 1), background .35s, box-shadow .35s; }
+.pwb svg { position: absolute; top: 8px; left: 8px; z-index: 1; transition: transform .4s cubic-bezier(.3, 1.4, .5, 1); }
 .pwb[aria-pressed=true] b { background: rgba(95, 208, 208, .35); box-shadow: inset 0 0 0 1px rgba(95, 208, 208, .6); }
 .pwb[aria-pressed=true] b::before { background: var(--cool); box-shadow: 0 0 16px var(--cool), 0 2px 6px rgba(0, 0, 0, .4); }
 .pwb[aria-pressed=true] b::before, .pwb[aria-pressed=true] svg { transform: translateX(28px); }
-[dir=rtl] .pwb[aria-pressed=true] b::before, [dir=rtl] .pwb[aria-pressed=true] svg { transform: translateX(-28px); }
+[dir=rtl] .pwb b { transform: scaleX(-1); }
 .pwb:active b::before { width: 30px; }
 @media (prefers-reduced-motion: reduce) { .pwb b::before, .pwb svg { transition: none; } }
+
+/* the hero panel: the Breeze drawing inside the glass, aimed by the pointer, airflow only while the A/C runs */
+#stage .bz { aspect-ratio: 5 / 4; margin: -6px -6px 0; transform: translateZ(60px);
+  --hairline-plate: #0c2638; --hairline-edge: rgba(234, 243, 247, .72); --hairline-mid: rgba(95, 208, 208, .85); --hairline-lo: rgba(255, 255, 255, .14); --hairline-hi: var(--cool); --hairline-stroke: 1.1; }
+#stage .bz svg { transform: scale(1.14); transform-origin: 50% 55%; }
+#stage .bz path.dash { transition: opacity .6s; }
+#stage:not(:has(#pwb[aria-pressed=true])) .bz path.dash { opacity: 0; }
+#stage .bz-hint { margin: 0 0 6px; text-align: center; font-size: 13px; color: rgba(234, 243, 247, .55); transform: translateZ(30px); }
+#stage .setp { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+#stage .sett { display: grid; justify-items: end; line-height: 1; }
+#stage .sett small { font-size: 12px; color: rgba(234, 243, 247, .6); margin-bottom: 4px; }
+#stage .sett output { font: 600 30px/1 Outfit, sans-serif; color: var(--cool); text-shadow: 0 0 18px rgba(95, 208, 208, .45); font-variant-numeric: tabular-nums; }
