@@ -2243,7 +2243,7 @@ footer b {
   transform: translateX(calc(var(--d,0) * 64%)) translateZ(calc(var(--ad,0) * -190px)) rotateY(calc(var(--d,0) * -34deg));
   opacity: calc(1 - var(--ad, 0) * .3);
   z-index: calc(10 - var(--ad,0));
-  transition: transform .9s cubic-bezier(.32, .72, 0, 1),opacity .7s;
+  transition: transform .6s cubic-bezier(.32, .72, 0, 1),opacity .45s;
   box-shadow: 0 40px 70px -40px rgba(11,46,68,.55)
 }
 .cflow .pc.front {
@@ -2395,9 +2395,8 @@ footer b {
 @media (prefers-reduced-motion: reduce) { .pwb b::before, .pwb svg { transition: none; } }
 
 /* the hero panel: the Breeze drawing inside the glass, aimed by the pointer, airflow only while the A/C runs */
-#stage .bz { aspect-ratio: 5 / 4; margin: -6px -6px 0; transform: translateZ(60px);
+#stage .bz { aspect-ratio: 5 / 4; margin: -8% -9% -2%; transform: translateZ(60px);
   --hairline-plate: #0c2638; --hairline-edge: rgba(234, 243, 247, .72); --hairline-mid: rgba(95, 208, 208, .85); --hairline-lo: rgba(255, 255, 255, .14); --hairline-hi: var(--cool); --hairline-stroke: 1.1; }
-#stage .bz svg { transform: scale(1.14); transform-origin: 50% 55%; }
 #stage .bz path.dash { transition: opacity .6s; }
 #stage:not(:has(#pwb[aria-pressed=true])) .bz path.dash { opacity: 0; }
 #stage .bz-hint { margin: 0 0 6px; text-align: center; font-size: 13px; color: rgba(234, 243, 247, .55); transform: translateZ(30px); }

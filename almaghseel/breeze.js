@@ -726,7 +726,9 @@ var HL = (() => {
     stage.setAttribute("role", "img");
     stage.setAttribute("aria-label", figure.means);
     const svg = HL.mk("svg", { viewBox: "0 0 400 320", "aria-hidden": "true" }, stage);
-    const read = { set textContent(v) { out.textContent = v === "rest" ? "—" : v; }, get textContent() { return out.textContent; } };
+    let restT = 0;
+    /* on a phone a tap is brief: keep the tapped temperature on screen a few seconds */
+    const read = { set textContent(v) { clearTimeout(restT); if (v === "rest") restT = setTimeout(() => { out.textContent = "—"; }, 3000); else out.textContent = v; }, get textContent() { return out.textContent; } };
     figure.mount({ stage, svg, read }, figure.range[1]);
     if (HL.reducedMotion()) return;
     const io = new IntersectionObserver((es) => { if (es[0].isIntersecting) { HL.tour(stage, figure.tour || HL.LAP, () => {}); io.disconnect(); } }, { threshold: 0.6 });

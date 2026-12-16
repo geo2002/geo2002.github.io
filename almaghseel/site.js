@@ -57,7 +57,7 @@ window.AR={
 "I called for AC maintenance and it was a good experience — they were knowledgeable and delivered the service quickly, even at midnight.":"I called for AC maintenance and it was a good experience — they were knowledgeable and delivered the service quickly, even at midnight."
 };
 
-Object.assign(window.AR,{"Point at the floor: the vane follows you.":"أشر إلى الأرضية: ريشة المكيّف تتبعك.","Set temperature":"درجة الحرارة المضبوطة","Previous project":"المشروع السابق","Next project":"المشروع التالي","Selected projects":"مشاريع مختارة"});
+Object.assign(window.AR,{"Point at the floor: the vane follows you.":"أشر إلى الأرضية: ريشة المكيّف تتبعك.","Tap the floor: the vane follows you.":"اضغط على الأرضية: ريشة المكيّف تتبعك.","Set temperature":"درجة الحرارة المضبوطة","Previous project":"المشروع السابق","Next project":"المشروع التالي","Selected projects":"مشاريع مختارة"});
 /* 2. language switch and review slider */
 
 {
@@ -303,12 +303,13 @@ if (proj && proj.children.length) {
   wrap.addEventListener('keydown', (e) => { const r = document.documentElement.dir === 'rtl' ? -1 : 1; if (e.key === 'ArrowRight') go(r); if (e.key === 'ArrowLeft') go(-r); });
   let sx = null; wrap.addEventListener('pointerdown', (e) => { sx = e.clientX; }); wrap.addEventListener('pointerup', (e) => { if (sx === null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1); });
   document.addEventListener('langchange', paint); paint();
-  /* turns on its own every 2 seconds while in view; holds while the pointer or keyboard is on it */
+  /* turns on its own every second while in view; holds while the pointer or keyboard is on it */
   if (!still) {
     let timer = 0, held = false, seen = false;
-    const run = () => { clearInterval(timer); if (seen && !held) timer = setInterval(() => go(1), 2000); };
+    const run = () => { clearInterval(timer); if (seen && !held) timer = setInterval(() => go(1), 1000); };
     const hold = (v) => { held = v; run(); };
-    wrap.addEventListener('pointerenter', () => hold(true)); wrap.addEventListener('pointerleave', () => hold(false));
+    wrap.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hold(true); }); wrap.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') hold(false); });
+    wrap.addEventListener('pointerdown', () => run());
     wrap.addEventListener('focusin', () => hold(true)); wrap.addEventListener('focusout', () => hold(false));
     ctl.addEventListener('click', run);
     new IntersectionObserver((es) => { seen = es[0].isIntersecting; run(); }, { threshold: 0.4 }).observe(wrap);
@@ -372,6 +373,9 @@ document.querySelectorAll('.dark').forEach((d) => {
   d.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const r = d.getBoundingClientRect(); d.style.setProperty('--cx', e.clientX - r.left + 'px'); d.style.setProperty('--cy', e.clientY - r.top + 'px'); d.classList.add('sc-on'); });
   d.addEventListener('pointerleave', () => d.classList.remove('sc-on'));
 });
+
+/* f. on touchscreens the hint says tap, not point */
+const hint = document.querySelector('.bz-hint'); if (hint && matchMedia('(hover: none)').matches) hint.textContent = 'Tap the floor: the vane follows you.';
 
 /* e. headings rise into place word by word, each word tipping up in 3D */
 if (!still) document.querySelectorAll('section h2[data-ar]').forEach((h) => {
