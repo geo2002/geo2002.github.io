@@ -119,6 +119,36 @@ dialog::backdrop{background:rgba(28,25,23,.6)}
 .x svg{width:1.1rem;height:1.1rem;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 select.input{appearance:auto}
 .foot-note{font-size:.88rem;color:var(--muted)}
+/* prep */
+.prep-in{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem}
+@media (min-width:760px){.prep-in{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem}
+.chip{min-height:40px;padding:0 .9rem;border-radius:999px;border:2px solid var(--line);background:var(--surface);font-weight:800;font-size:.9rem;cursor:pointer}
+.chip:hover{border-color:var(--primary)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+input[type=range]{width:100%;accent-color:var(--primary)}
+.big{font-family:var(--display);font-weight:600;font-size:1.6rem;font-variant-numeric:tabular-nums}
+table.prep{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.prep th,.prep td{padding:.55rem .5rem;border-bottom:1px solid var(--line);text-align:right;font-size:.95rem}
+.prep th:first-child,.prep td:first-child{text-align:left}
+.prep thead th{font-size:.82rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.prep tr.grp td{background:var(--soft);font-family:var(--display);font-weight:600;font-size:1rem;text-align:left;color:var(--ink)}
+.prep td small{display:block;color:var(--muted);font-size:.8rem;font-weight:700}
+.prep td.do{font-weight:800;color:var(--primary)}
+.prep td.zero{color:var(--good);font-weight:800}
+.prep input{width:5.2rem;min-height:38px;padding:.2rem .5rem;border-radius:10px;border:2px solid var(--line);background:var(--bg);text-align:right;font-variant-numeric:tabular-nums}
+.prep input:focus{outline:none;border-color:var(--primary)}
+.print-only{display:none}
+.timeline{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.6rem}
+.timeline div{border:1px solid var(--line);border-radius:14px;padding:.75rem .9rem;background:var(--bg)}
+.timeline b{display:block;font-family:var(--display);font-weight:600;font-size:1.1rem}
+.timeline span{color:var(--muted);font-size:.9rem}
+@media print{
+  .top,.hd .tabs,#p-over,#p-sched,#p-inc,.foot-note,.no-print,.prep input{display:none!important}
+  #p-prep{display:flex!important}
+  .print-only{display:block!important}
+  body{background:#fff}.card{border:0;padding:0}
+}
 @media (max-width:520px){.nav .btn .txt,.brand .muted{display:none}}
 </style>
 </head>
@@ -144,6 +174,7 @@ select.input{appearance:auto}
     <div class="tabs" role="tablist" aria-label="Dashboard sections">
       <button class="tab" role="tab" id="t-over" aria-controls="p-over" aria-selected="true">Overview</button>
       <button class="tab" role="tab" id="t-sched" aria-controls="p-sched" aria-selected="false" tabindex="-1">Schedule</button>
+      <button class="tab" role="tab" id="t-prep" aria-controls="p-prep" aria-selected="false" tabindex="-1">Prep</button>
       <button class="tab" role="tab" id="t-inc" aria-controls="p-inc" aria-selected="false" tabindex="-1">Incidents <span class="n" id="open-n"></span></button>
     </div>
   </div>
@@ -193,6 +224,34 @@ select.input{appearance:auto}
     <section class="card" aria-labelledby="h-cov">
       <h2 id="h-cov">Coverage checks</h2>
       <ul class="warns" id="warns"></ul>
+    </section>
+  </section>
+
+  <!-- ================= PREP ================= -->
+  <section id="p-prep" role="tabpanel" aria-labelledby="t-prep" hidden style="flex-direction:column;gap:1rem">
+    <section class="card" aria-labelledby="h-prep">
+      <div class="card-h">
+        <div><h2 id="h-prep">Prep calculator</h2><p>Turns the sales forecast into a prep list: dough by size, cheese, sauce, toppings and sides.</p></div>
+        <button class="btn btn-ghost no-print" type="button" id="prep-print" style="min-height:40px;padding:0 .9rem;font-size:.9rem">Print prep list</button>
+      </div>
+      <div class="prep-in no-print">
+        <div class="field"><label for="prep-day">Prep for</label><select class="input" id="prep-day"></select>
+          <small id="prep-fc"></small></div>
+        <div class="field"><span class="lbl" id="ev-l">Anything going on?</span>
+          <div class="chips" role="group" aria-labelledby="ev-l" id="events"></div></div>
+        <div class="field"><label for="buf">Safety buffer: <b id="buf-v"></b></label>
+          <input type="range" id="buf" min="0" max="25" step="5">
+          <small>Extra on top of the forecast so you don't run out mid-rush.</small></div>
+      </div>
+      <p class="print-only big" id="prep-for"></p>
+      <div class="sum3" id="prep-sum"></div>
+      <div class="timeline" id="prep-time"></div>
+    </section>
+    <section class="card" aria-labelledby="h-plist">
+      <div class="card-h"><div><h2 id="h-plist">Prep list</h2><p>Enter what's already on hand and the "To prep" column updates.</p></div>
+        <button class="btn btn-ghost no-print" type="button" id="oh-clear" style="min-height:40px;padding:0 .9rem;font-size:.9rem">Clear on hand</button></div>
+      <div style="overflow-x:auto"><table class="prep" id="prep"></table></div>
+      <p class="foot-note">Based on a $27.50 average ticket, 1.4 pizzas per order and a size mix of 15% small, 35% medium, 35% large and 15% X-large. Portions are typical pizzeria specs, not any chain's.</p>
     </section>
   </section>
 
@@ -534,8 +593,84 @@ select.input{appearance:auto}
     document.getElementById($('i-follow').checked ? 'f-open' : 'f-all').checked = true; renderInc();
   });
 
+  /* ---------- prep calculator ---------- */
+  var AVG_TICKET = 27.5, PIES_PER_ORDER = 1.4;
+  var MIX = [{k:'S',l:'Small 10″',p:.15,f:.7,tray:12},{k:'M',l:'Medium 12″',p:.35,f:1,tray:10},{k:'L',l:'Large 14″',p:.35,f:1.4,tray:8},{k:'XL',l:'X-Large 16″',p:.15,f:1.8,tray:6}];
+  /* portions for a medium; other sizes scale by f */
+  var CHEESE_OZ = 5, SAUCE_OZ = 4;
+  var TOPS = [
+    {n:'Pepperoni',share:.55,oz:1.5},{n:'Italian sausage',share:.18,oz:1.75},{n:'Bacon',share:.16,oz:1},
+    {n:'Ham',share:.09,oz:1.5},{n:'Grilled chicken',share:.17,oz:2},{n:'Mushrooms',share:.22,oz:1.25},
+    {n:'Green peppers',share:.18,oz:1},{n:'Red onions',share:.2,oz:.75},{n:'Black olives',share:.08,oz:.75},
+    {n:'Pineapple',share:.07,oz:1.5},{n:'Spinach',share:.06,oz:.5},{n:'Feta',share:.07,oz:1}
+  ];
+  var EVENTS = [{k:'none',l:'Normal day',x:1},{k:'game',l:'Game night',x:1.25},{k:'long',l:'Long weekend',x:1.15},{k:'weather',l:'Bad weather',x:1.2},{k:'promo',l:'Promo running',x:1.1}];
+  if (!M.prep) M.prep = {ev:'none', buf:10, oh:{}};
+  var prepDays = [0,1,2,3,4,5,6].map(function(n){ return addDays(bday, n); });
+  var prepIdx = hourNow >= 15 ? 1 : 0;
+  $('prep-day').innerHTML = prepDays.map(function(d,i){ return '<option value="'+i+'"'+(i===prepIdx?' selected':'')+'>'+(i===0?'Today':i===1?'Tomorrow':DAYL[d.getDay()])+', '+d.toLocaleDateString('en-CA',{month:'short',day:'numeric'})+'</option>'; }).join('');
+  $('events').innerHTML = EVENTS.map(function(e){ return '<button type="button" class="chip" data-ev="'+e.k+'" aria-pressed="'+(M.prep.ev===e.k)+'">'+e.l+(e.x>1?' +'+Math.round((e.x-1)*100)+'%':'')+'</button>'; }).join('');
+  $('buf').value = M.prep.buf;
+  function r1(v){ return Math.round(v*10)/10; }
+  function calcPrep(){
+    var d = prepDays[prepIdx], fc = dayPlan(d).forecast, ev = EVENTS.filter(function(e){ return e.k===M.prep.ev; })[0] || EVENTS[0];
+    var sales = fc * ev.x * (1 + M.prep.buf/100), orders = sales / AVG_TICKET, pies = orders * PIES_PER_ORDER;
+    var med = 0, rows = [];
+    rows.push({grp:'Dough'});
+    MIX.forEach(function(z){ var n = Math.ceil(pies * z.p); med += n * z.f; rows.push({id:'d'+z.k, n:z.l+' dough', need:n, unit:'balls', note:Math.ceil(n/z.tray)+' trays of '+z.tray}); });
+    var cheeseLb = med*CHEESE_OZ/16, sauceL = med*SAUCE_OZ*0.0296;
+    rows.push({grp:'Cheese and sauce'});
+    rows.push({id:'cheese', n:'Mozzarella (grated)', need:r1(cheeseLb), unit:'lb', note:Math.ceil(cheeseLb/5)+' × 5 lb bags'});
+    rows.push({id:'sauce', n:'Pizza sauce', need:r1(sauceL), unit:'L', note:Math.ceil(sauceL/3)+' × 3 L tubs'});
+    rows.push({grp:'Toppings'});
+    TOPS.forEach(function(t){ var lb = med*t.share*t.oz/16; rows.push({id:'t'+t.n, n:t.n, need:r1(lb), unit:'lb', note:Math.round(pies*t.share)+' pizzas'}); });
+    rows.push({grp:'Sides'});
+    var knots = Math.ceil(orders*.18), wings = Math.ceil(orders*.1);
+    rows.push({id:'knots', n:'Garlic knots', need:knots*6, unit:'pcs', note:knots+' orders of 6'});
+    rows.push({id:'wings', n:'Wings', need:r1(wings*10/12), unit:'lb', note:wings+' orders of 10 (about 12 per lb)'});
+    return {d:d, fc:fc, ev:ev, sales:sales, orders:orders, pies:pies, rows:rows};
+  }
+  function renderPrep(){
+    var P = calcPrep(), oh = M.prep.oh;
+    $('prep-fc').textContent = 'Forecast sales: ' + money0(P.fc) + (P.ev.x>1 ? ' → ' + money0(P.fc*P.ev.x) + ' with ' + P.ev.l.toLowerCase() : '');
+    $('buf-v').textContent = M.prep.buf + '%';
+    $('prep-for').textContent = 'Prep list for ' + $('prep-day').options[prepIdx].text + (P.ev.x>1 ? ' · ' + P.ev.l : '') + ' · ' + M.prep.buf + '% buffer';
+    $('prep-sum').innerHTML = '<div><span>Planning for</span><b>'+money0(P.sales)+'</b></div><div><span>Expected orders</span><b>'+Math.round(P.orders)+'</b></div><div><span>Pizzas</span><b>'+Math.round(P.pies)+'</b></div>';
+    var doughTotal = P.rows.filter(function(r){ return r.id && r.id[0]==='d' && r.unit==='balls'; }).reduce(function(s,r){ return s+r.need; },0);
+    $('prep-time').innerHTML =
+      '<div><b>Night before</b><span>Make '+doughTotal+' dough balls and let them cold-proof in the walk-in.</span></div>'+
+      '<div><b>9:30 am</b><span>Pull about '+Math.round(doughTotal*.35)+' balls to temper for lunch. Grate cheese, slice veggies.</span></div>'+
+      '<div><b>2:30 pm</b><span>Pull the other '+(doughTotal-Math.round(doughTotal*.35))+' balls for the dinner rush. Restock the make line.</span></div>';
+    $('prep').innerHTML = '<thead><tr><th scope="col">Item</th><th scope="col">Need</th><th scope="col">On hand</th><th scope="col">To prep</th></tr></thead><tbody>' +
+      P.rows.map(function(r){
+        if (r.grp) return '<tr class="grp"><td colspan="4">'+r.grp+'</td></tr>';
+        var have = parseFloat(oh[r.id]) || 0, todo = Math.max(0, r.need - have), fmt = function(v){ return (r.unit==='balls'||r.unit==='pcs') ? Math.ceil(v) : r1(v); };
+        return '<tr><td>'+r.n+'<small>'+r.note+'</small></td><td>'+fmt(r.need)+' '+r.unit+'</td>'+
+          '<td><label class="sr-only" for="oh-'+esc(r.id)+'">'+r.n+' on hand ('+r.unit+')</label><input id="oh-'+esc(r.id)+'" data-oh="'+esc(r.id)+'" type="number" min="0" step="'+(r.unit==='lb'||r.unit==='L'?'0.5':'1')+'" inputmode="decimal" value="'+(oh[r.id]!=null&&oh[r.id]!==''?esc(oh[r.id]):'')+'" placeholder="0"><span class="print-only" data-ohp="'+esc(r.id)+'">'+(have?fmt(have)+' '+r.unit:'–')+'</span></td>'+
+          '<td class="'+(todo>0?'do':'zero')+'" data-todo="'+esc(r.id)+'">'+(todo>0 ? fmt(todo)+' '+r.unit : 'Covered')+'</td></tr>';
+      }).join('') + '</tbody>';
+  }
+  $('prep').addEventListener('input', function(e){
+    var id = e.target.getAttribute('data-oh'); if (!id) return;
+    M.prep.oh[id] = e.target.value; saveM();
+    var P = calcPrep(), r = P.rows.filter(function(x){ return x.id===id; })[0], cell = $('prep').querySelector('[data-todo="'+id+'"]');
+    var todo = Math.max(0, r.need - (parseFloat(e.target.value)||0)), v = (r.unit==='balls'||r.unit==='pcs') ? Math.ceil(todo) : r1(todo);
+    var pv = $('prep').querySelector('[data-ohp="'+id+'"]'); if (pv) pv.textContent = (parseFloat(e.target.value)||0) ? e.target.value+' '+r.unit : '–';
+    cell.className = todo>0 ? 'do' : 'zero'; cell.textContent = todo>0 ? v+' '+r.unit : 'Covered';
+  });
+  $('prep-day').addEventListener('change', function(){ prepIdx = +this.value; renderPrep(); });
+  $('events').addEventListener('click', function(e){
+    var b = e.target.closest('[data-ev]'); if (!b) return;
+    M.prep.ev = b.getAttribute('data-ev'); saveM();
+    [].forEach.call(this.children, function(c){ c.setAttribute('aria-pressed', c===b); });
+    renderPrep();
+  });
+  $('buf').addEventListener('input', function(){ M.prep.buf = +this.value; saveM(); renderPrep(); });
+  $('oh-clear').addEventListener('click', function(){ M.prep.oh = {}; saveM(); renderPrep(); });
+  $('prep-print').addEventListener('click', function(){ window.print(); });
+
   /* ---------- tabs ---------- */
-  var tabs = ['over','sched','inc'];
+  var tabs = ['over','sched','prep','inc'];
   function show(k, focus){
     tabs.forEach(function(t){ var on = t===k, b = $('t-'+t), p = $('p-'+t); b.setAttribute('aria-selected', on); b.tabIndex = on?0:-1; p.hidden = !on; p.style.display = on?'flex':''; if (on && focus) b.focus(); });
     try { history.replaceState(null,'','#'+k); } catch(e){}
@@ -543,12 +678,12 @@ select.input{appearance:auto}
   tabs.forEach(function(t,i){
     $('t-'+t).addEventListener('click', function(){ show(t); });
     $('t-'+t).addEventListener('keydown', function(e){
-      if (e.key==='ArrowRight'){ e.preventDefault(); show(tabs[(i+1)%3], true); }
-      if (e.key==='ArrowLeft'){ e.preventDefault(); show(tabs[(i+2)%3], true); }
+      if (e.key==='ArrowRight'){ e.preventDefault(); show(tabs[(i+1)%tabs.length], true); }
+      if (e.key==='ArrowLeft'){ e.preventDefault(); show(tabs[(i+tabs.length-1)%tabs.length], true); }
     });
   });
 
-  renderKpis(); renderHour(); renderOrders(); renderWeek(); renderSched(); renderInc();
+  renderKpis(); renderHour(); renderOrders(); renderWeek(); renderSched(); renderInc(); renderPrep();
   var lastSm = innerWidth < 600; addEventListener('resize', function(){ var sm = innerWidth < 600; if (sm !== lastSm){ lastSm = sm; renderHour(); renderWeek(); } });
   show(tabs.indexOf(location.hash.slice(1))>-1 ? location.hash.slice(1) : 'over');
   setInterval(function(){ var n = torNow(); hourNow = n.getHours()+n.getMinutes()/60; if (n.getHours()<4) hourNow += 24; renderOrders(); renderKpis(); }, 10000);
