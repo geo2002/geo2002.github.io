@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Track your order · Yonge Slice</title>
+<meta name="description" content="Live order tracker for Yonge Slice, a fictional pizza shop designed and built by Geo T George.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="shop.css">
+<style>
+.page{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;padding-block:1.5rem 4rem}
+.status{display:flex;flex-direction:column;gap:.6rem;padding-block:1rem .25rem}
+.status h1{font-size:clamp(2.4rem,9vw,4.2rem)}
+.status .sub{font-size:1.15rem;color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;gap:.5rem}
+.pill b{font-variant-numeric:tabular-nums}
+.pill .dot{width:.6rem;height:.6rem;border-radius:50%;background:var(--primary);box-shadow:0 0 0 4px color-mix(in srgb,var(--primary) 22%,transparent)}
+.pill.ok .dot{background:var(--basil);box-shadow:0 0 0 4px color-mix(in srgb,var(--basil) 22%,transparent)}
+@media (prefers-reduced-motion:no-preference){.pill:not(.ok) .dot{animation:pulse 1.6s ease-in-out infinite}}
+@keyframes pulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--primary) 0%,transparent)}}
+
+/* overall progress */
+.bar{height:12px;border-radius:999px;background:var(--soft);border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--crust),var(--primary));transition:width .4s linear}
+
+/* scene */
+.scene{position:relative;border-radius:20px;background:var(--primary-soft);aspect-ratio:3/2;overflow:hidden}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.scene .layer{opacity:0;transition:opacity .45s var(--ease)}
+.scene .layer.on{opacity:1}
+@media (prefers-reduced-motion:no-preference){
+  .on .pop .tp{animation:drop .5s var(--ease) both}
+  .on .sauce{animation:grow 1.2s var(--ease) both;transform-origin:180px 120px}
+  .on .cheese{animation:grow 1.2s .5s var(--ease) both;transform-origin:180px 120px}
+  .on .glow{animation:flick 1.1s ease-in-out infinite alternate}
+  .on .heat path{animation:rise 1.8s linear infinite}
+  .on .heat path:nth-child(2){animation-delay:.6s}.on .heat path:nth-child(3){animation-delay:1.2s}
+  .on .ticket{animation:print 1.4s var(--ease) both}
+  .on .badge{animation:stamp .5s .3s cubic-bezier(.3,1.6,.6,1) both;transform-origin:250px 70px}
+  .on .steam path{animation:rise 2.2s linear infinite}.on .steam path:nth-child(2){animation-delay:1.1s}
+}
+@keyframes drop{from{opacity:0;transform:translateY(-14px)}}
+@keyframes grow{from{transform:scale(.2);opacity:0}}
+@keyframes flick{to{opacity:.55}}
+@keyframes rise{from{transform:translateY(8px);opacity:0}40%{opacity:1}to{transform:translateY(-18px);opacity:0}}
+@keyframes print{from{transform:translateY(-110px)}}
+@keyframes stamp{from{transform:scale(2.2);opacity:0}}
+
+/* timeline */
+.tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.tl li{display:grid;grid-template-columns:2.2rem minmax(0,1fr) auto;gap:.8rem;position:relative;padding-bottom:1.1rem}
+.tl li:last-child{padding-bottom:0}
+.tl li:not(:last-child)::before{content:"";position:absolute;left:calc(1.1rem - 1.5px);top:2.2rem;bottom:0;width:3px;border-radius:3px;background:var(--line)}
+.tl li.done:not(:last-child)::before{background:var(--primary)}
+.tl .ic{width:2.2rem;height:2.2rem;border-radius:50%;display:grid;place-items:center;border:3px solid var(--line);background:var(--surface);z-index:1}
+.tl .ic svg{width:1rem;height:1rem;fill:none;stroke:var(--on-primary);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.tl li.done .ic{background:var(--primary);border-color:var(--primary)}
+.tl li.now .ic{border-color:var(--primary);background:var(--primary-soft)}
+.tl li.now .ic::after{content:"";width:.7rem;height:.7rem;border-radius:50%;background:var(--primary)}
+.tl b{display:block;line-height:1.3;padding-top:.3rem}
+.tl small{color:var(--muted);font-size:.9rem}
+.tl li:not(.done):not(.now) b{color:var(--muted)}
+.tl time{font-weight:800;font-size:.9rem;color:var(--muted);font-variant-numeric:tabular-nums;padding-top:.35rem}
+
+.demo{display:flex;flex-direction:column;gap:.75rem}
+.demo .acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.demo .acts .btn{min-height:44px;padding:0 1rem;font-size:.95rem}
+.where{display:flex;flex-direction:column;gap:.15rem}
+.where small{color:var(--muted)}
+.actions{display:flex;flex-wrap:wrap;gap:.75rem}
+@media (min-width:900px){
+  .page{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start;gap:1.5rem}
+  .col-r{position:sticky;top:6rem}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap top">
+  <nav class="nav" aria-label="Main">
+    <a class="brand" href="./" aria-label="Yonge Slice home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 29 27H3Z" fill="var(--cheese)" stroke="var(--crust)" stroke-width="3" stroke-linejoin="round"/><circle cx="14" cy="17" r="2.4" fill="var(--sauce)"/><circle cx="19" cy="22" r="2.2" fill="var(--sauce)"/><circle cx="11" cy="23" r="1.8" fill="var(--sauce)"/></svg>
+      Yonge Slice
+    </a>
+    <a class="btn btn-ghost" href="./#menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg><span class="txt">Menu</span></a>
+  </nav>
+</div>
+
+<main class="wrap">
+  <section class="card" id="none" hidden style="text-align:center;align-items:center;margin-top:2rem;padding-block:3rem">
+    <h1 style="font-size:2rem">No order to track yet</h1>
+    <p class="muted">Place an order and you can follow it here, from the oven to your door.</p>
+    <a class="btn btn-primary" href="./#menu">Order a pizza</a>
+  </section>
+
+  <div id="app" hidden>
+    <div class="status">
+      <span class="label" id="ord-no"></span>
+      <h1 id="st-title" aria-live="polite">Order placed</h1>
+      <p class="sub" id="st-sub"></p>
+      <div class="meta">
+        <span class="pill" id="eta-pill"><span class="dot" aria-hidden="true"></span><span id="eta"></span></span>
+        <span class="pill"><span id="left"></span></span>
+      </div>
+    </div>
+
+    <div class="page">
+      <div style="display:flex;flex-direction:column;gap:1rem;min-width:0">
+        <section class="card" aria-label="Order progress">
+          <div class="scene" id="scene" aria-hidden="true"></div>
+          <div class="bar" role="progressbar" aria-label="Order progress" aria-valuemin="0" aria-valuemax="100" id="pbar"><i id="pfill"></i></div>
+        </section>
+
+        <section class="card demo" aria-labelledby="h-demo">
+          <h2 id="h-demo">Demo controls</h2>
+          <p class="muted" style="font-size:.95rem">This demo runs 20 times faster than real life, so you can watch a whole order in about a minute. Switch to real time to see how a customer would experience it.</p>
+          <div class="seg" role="radiogroup" aria-labelledby="h-demo">
+            <input type="radio" name="spd" id="s20" value="20" checked><label for="s20">20× speed</label>
+            <input type="radio" name="spd" id="s1" value="1"><label for="s1">Real time</label>
+          </div>
+          <div class="acts">
+            <button class="btn btn-ghost" type="button" id="skip">Skip to next step</button>
+            <button class="btn btn-ghost" type="button" id="restart">Restart order</button>
+          </div>
+        </section>
+      </div>
+
+      <div class="col-r" style="display:flex;flex-direction:column;gap:1rem;min-width:0">
+        <section class="card" aria-labelledby="h-tl">
+          <h2 id="h-tl">Order status</h2>
+          <ol class="tl" id="tl"></ol>
+        </section>
+        <section class="card" aria-labelledby="h-det">
+          <h2 id="h-det">Order details</h2>
+          <div class="where" id="where"></div>
+          <ul class="lines" id="lines"></ul>
+          <div class="sums" id="sums"></div>
+          <div class="actions">
+            <button class="btn btn-primary" type="button" id="again">Order this again</button>
+            <a class="btn btn-ghost" href="./#menu">Back to menu</a>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer><div class="wrap">Yonge Slice is a fictional pizza shop, designed and built by Geo T George as a portfolio project. No real orders are made.</div></footer>
+
+<script src="shop.js"></script>
+<script>
+(function(){
+  var Y = window.YS, money = Y.money, $ = function(id){ return document.getElementById(id); };
+  var id = new URLSearchParams(location.search).get('o');
+  var o = id ? Y.orders.get(id) : Y.orders.list()[0];
+  if (!o){ $('none').hidden = false; return; }
+  $('app').hidden = false;
+  var stages = Y.STAGES[o.mode], END = stages[stages.length-1].t;
+
+  /* ---------- clock: simulated minutes since the order was placed ---------- */
+  function simMin(){ var c = o.clock; return (c.sim + (Date.now()-c.real)/1000*c.speed) / 60; }
+  function setClock(min, speed){ o.clock = {sim:Math.max(0,min)*60, real:Date.now(), speed:speed||o.clock.speed}; Y.orders.put(o); }
+  function stageAt(m){ var i = 0; stages.forEach(function(s,k){ if (m >= s.t) i = k; }); return i; }
+  function clockTime(min){ return new Date(o.created + min*60000).toLocaleTimeString('en-CA',{hour:'numeric',minute:'2-digit'}).replace('a.m.','am').replace('p.m.','pm'); }
+
+  /* ---------- scenes (original SVG) ---------- */
+  var firstPie = o.items.map(function(i){ return Y.byId[i.id]; }).filter(function(i){ return i && typeof i.art==='object'; })[0];
+  var art = firstPie ? firstPie.art : {seed:7, tops:[{k:'pep',n:9},{k:'basil',n:5}]};
+  function pizzaAt(cx, cy, s, cls){
+    return '<g transform="translate('+(cx-100*s)+' '+(cy-100*s)+') scale('+s+')"'+(cls?' class="'+cls+'"':'')+'>'+Y.pie(art)+'</g>';
+  }
+  var box = function(x,y,w,open){ return '<g><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+(w*.18)+'" rx="6" fill="#D9A066"/>'+(open?'':'<rect x="'+x+'" y="'+(y-w*.06)+'" width="'+w+'" height="'+(w*.08)+'" rx="4" fill="#E9B97E"/>')+'<text x="'+(x+w/2)+'" y="'+(y+w*.13)+'" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="'+(w*.09)+'" fill="#7C3F12">YONGE SLICE</text></g>'; };
+  var scenes = {
+    placed: '<rect x="120" y="0" width="120" height="16" rx="4" fill="var(--ink)"/>'+
+      '<g class="ticket"><rect x="132" y="10" width="96" height="150" rx="6" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/>'+
+      '<text x="180" y="40" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="16" fill="var(--ink)">'+o.id+'</text>'+
+      '<g stroke="var(--line)" stroke-width="6" stroke-linecap="round"><path d="M146 62h68M146 80h52M146 98h60M146 116h40"/></g>'+
+      '<path d="M146 138h68" stroke="var(--primary)" stroke-width="6" stroke-linecap="round"/></g>'+
+      '<path d="M132 160l8 8 8-8 8 8 8-8 8 8 8-8 8 8 8-8 8 8 8-8 8 8 8-8" fill="none" stroke="var(--line)" stroke-width="2" class="ticket"/>',
+    making: '<ellipse cx="180" cy="200" rx="150" ry="16" fill="color-mix(in srgb,var(--ink) 10%,transparent)"/>'+
+      '<circle cx="180" cy="120" r="88" fill="var(--crust)"/>'+
+      '<g class="sauce"><circle cx="180" cy="120" r="76" fill="var(--sauce)"/></g>'+
+      '<g class="cheese"><circle cx="180" cy="120" r="70" fill="var(--cheese)"/></g>'+
+      '<g class="pop" transform="translate(85 25) scale(.95)">'+Y.toppings(art)+'</g>',
+    oven: '<rect x="50" y="22" width="260" height="190" rx="18" fill="#57534E"/><rect x="50" y="22" width="260" height="34" rx="18" fill="#44403C"/>'+
+      '<circle cx="80" cy="39" r="7" fill="#A8A29E"/><circle cx="104" cy="39" r="7" fill="#A8A29E"/><rect x="230" y="34" width="60" height="10" rx="5" fill="#A8A29E"/>'+
+      '<rect x="72" y="70" width="216" height="124" rx="12" fill="#1C1917"/>'+
+      '<rect class="glow" x="72" y="70" width="216" height="124" rx="12" fill="#F97316" opacity=".35"/>'+
+      pizzaAt(180, 140, .42)+
+      '<g class="heat" stroke="#FDBA74" stroke-width="4" fill="none" stroke-linecap="round"><path d="M140 112q6-8 0-16"/><path d="M180 108q6-8 0-16"/><path d="M220 112q6-8 0-16"/></g>',
+    check: '<ellipse cx="180" cy="205" rx="150" ry="14" fill="color-mix(in srgb,var(--ink) 10%,transparent)"/>'+
+      '<rect x="70" y="60" width="220" height="140" rx="10" fill="#D9A066"/><rect x="82" y="70" width="196" height="122" rx="6" fill="#C98D52"/>'+
+      pizzaAt(180, 131, .58)+
+      '<g stroke="#FFF8EC" stroke-width="3" opacity=".9"><path d="M180 77V185M126 131H234M142 93l76 76M218 93l-76 76"/></g>'+
+      '<g class="badge"><circle cx="250" cy="70" r="30" fill="var(--basil)"/><path d="M236 70l10 10 19-20" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>',
+    out: '<rect width="360" height="240" fill="var(--soft)"/>'+
+      '<g stroke="var(--line)" stroke-width="12"><path d="M0 50H360M0 190H360M60 0V240M300 0V240"/></g>'+
+      '<path d="M220 0V240" stroke="var(--crust)" stroke-width="18"/><path d="M0 130H360" stroke="var(--crust)" stroke-width="14" opacity=".7"/>'+
+      '<text x="228" y="18" font-family="Nunito,sans-serif" font-size="11" font-weight="800" fill="var(--muted)">YONGE ST</text>'+
+      '<text x="8" y="122" font-family="Nunito,sans-serif" font-size="11" font-weight="800" fill="var(--muted)">ST CLAIR AVE</text>'+
+      '<path id="route" d="M246 158V130H60V50H40" fill="none" stroke="var(--primary)" stroke-width="5" stroke-dasharray="2 9" stroke-linecap="round"/>'+
+      '<g><rect x="236" y="150" width="26" height="22" rx="5" fill="var(--ink)"/><path d="M240 155l9-7 9 7" fill="none" stroke="var(--cheese)" stroke-width="3"/></g>'+
+      '<g transform="translate(40 50)"><path d="M0 0c0-14 22-14 22 0 0 11-11 22-11 22S0 11 0 0z" transform="translate(-11 -26)" fill="var(--primary)"/><circle cx="0" cy="-22" r="4" fill="var(--surface)"/></g>'+
+      '<g id="rider"><circle r="15" fill="var(--surface)" stroke="var(--primary)" stroke-width="3"/><g transform="translate(-9 -9) scale(.75)" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 17h6l-3-7h-3M15 10h3l2 4"/></g></g>',
+    done: '<ellipse cx="180" cy="200" rx="140" ry="14" fill="color-mix(in srgb,var(--ink) 10%,transparent)"/>'+
+      '<rect x="80" y="130" width="200" height="62" rx="8" fill="#D9A066"/><rect x="80" y="118" width="200" height="18" rx="6" fill="#E9B97E"/>'+
+      '<text x="180" y="170" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="20" fill="#7C3F12">YONGE SLICE</text>'+
+      '<g class="steam" stroke="var(--muted)" stroke-width="4" fill="none" stroke-linecap="round" opacity=".6"><path d="M150 104q8-10 0-20t0-20"/><path d="M210 104q8-10 0-20t0-20"/></g>'+
+      '<g class="badge"><circle cx="250" cy="70" r="30" fill="var(--basil)"/><path d="M236 70l10 10 19-20" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>'
+  };
+  var sceneEl = $('scene'), shown = null;
+  function showScene(k){
+    if (k===shown) return; shown = k;
+    sceneEl.innerHTML = '<svg viewBox="0 0 360 240" class="layer">'+scenes[k]+'</svg>';
+    var layer = sceneEl.firstChild; requestAnimationFrame(function(){ requestAnimationFrame(function(){ layer.classList.add('on'); }); });
+    /* stagger toppings */
+    [].forEach.call(sceneEl.querySelectorAll('.pop .tp'), function(t,i){ t.style.animationDelay = (1.4 + i*.08) + 's'; });
+  }
+
+  /* ---------- static details ---------- */
+  $('ord-no').textContent = 'Order ' + o.id + ' · ' + (o.mode==='delivery' ? 'Delivery' : 'Pickup');
+  $('where').innerHTML = o.mode==='delivery'
+    ? '<b>'+esc(o.customer.name)+'</b><span>'+esc(o.address.street)+(o.address.unit?', '+esc(o.address.unit):'')+', '+esc(o.address.postal)+'</span>'+(o.address.notes?'<small>Note: '+esc(o.address.notes)+'</small>':'')+'<small>'+esc(o.pay)+'</small>'
+    : '<b>'+esc(o.customer.name)+'</b><span>Pickup at Yonge St &amp; St Clair Ave</span><small>'+esc(o.pay)+'</small>';
+  $('lines').innerHTML = o.items.map(function(L){ var it = Y.byId[L.id];
+    return '<li class="line"><span class="th" aria-hidden="true"><svg viewBox="0 0 200 200">'+(it?Y.artFor(it):'')+'</svg></span><span><b>'+L.qty+' × '+L.name+'</b><small>'+(L.detail||'')+'</small></span><span class="amt">'+money(L.qty*L.price)+'</span></li>'; }).join('');
+  var T = o.totals, s = '<div><span>Subtotal</span><span>'+money(T.sub)+'</span></div>';
+  if (T.disc) s += '<div class="save"><span>Promo ('+o.promo+')</span><span>'+money(-T.disc)+'</span></div>';
+  if (o.mode==='delivery') s += '<div><span>Delivery</span><span>'+(T.fee?money(T.fee):'Free')+'</span></div>';
+  s += '<div><span>HST</span><span>'+money(T.tax)+'</span></div>';
+  if (o.mode==='delivery') s += '<div><span>Driver tip</span><span>'+money(T.tip)+'</span></div>';
+  $('sums').innerHTML = s + '<div class="total"><span>Total</span><span>'+money(T.total)+'</span></div>';
+  function esc(v){ return String(v||'').replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+  /* ---------- live update ---------- */
+  var check = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>', lastI = -1;
+  function tick(){
+    var m = Math.min(simMin(), END), i = stageAt(m), st = stages[i], finished = m >= END;
+    if (i !== lastI){
+      lastI = i;
+      $('st-title').textContent = st.l; $('st-sub').textContent = st.s;
+      document.title = st.l + ' · Yonge Slice';
+      $('tl').innerHTML = stages.map(function(x,k){
+        var cls = k < i || finished ? 'done' : k===i ? 'now' : '';
+        return '<li class="'+cls+'"'+(k===i?' aria-current="step"':'')+'><span class="ic">'+(cls==='done'?check:'')+'</span><span><b>'+x.l+'</b>'+(k===i&&!finished?'<small>'+x.s+'</small>':'')+'</span><time>'+(k<=i?clockTime(x.t):'')+'</time></li>';
+      }).join('');
+      showScene(st.k);
+      $('skip').disabled = finished; $('skip').hidden = finished;
+    }
+    var pct = Math.round(m/END*100);
+    $('pfill').style.width = pct + '%'; $('pbar').setAttribute('aria-valuenow', pct);
+    var left = Math.max(0, Math.ceil(END - m));
+    $('eta-pill').classList.toggle('ok', finished);
+    $('eta').innerHTML = finished ? (o.mode==='delivery' ? 'Delivered at <b>'+clockTime(END)+'</b>' : 'Ready since <b>'+clockTime(END)+'</b>')
+      : (o.mode==='delivery' ? 'Arriving around <b>'+clockTime(END)+'</b>' : 'Ready around <b>'+clockTime(END)+'</b>');
+    $('left').textContent = finished ? 'Thanks for ordering!' : 'About ' + left + ' min left';
+    /* rider position along the route */
+    var rider = $('rider'), route = $('route');
+    if (rider && route){
+      var out = stages.filter(function(x){ return x.k==='out'; })[0], f = Math.max(0, Math.min(1, (m - out.t)/(END - out.t)));
+      var len = route.getTotalLength(), p = route.getPointAtLength(f*len);
+      rider.setAttribute('transform','translate('+p.x.toFixed(1)+' '+p.y.toFixed(1)+')');
+    }
+  }
+  tick(); setInterval(tick, 250);
+
+  /* ---------- demo controls ---------- */
+  var sp = String(o.clock.speed); [].forEach.call(document.querySelectorAll('[name="spd"]'), function(r){ r.checked = r.value===sp; });
+  document.querySelector('.demo').addEventListener('change', function(e){ if (e.target.name==='spd') setClock(simMin(), +e.target.value); });
+  $('skip').addEventListener('click', function(){ var m = simMin(), next = stages.filter(function(x){ return x.t > m; })[0]; if (next){ setClock(next.t); tick(); } });
+  $('restart').addEventListener('click', function(){ o.created = Date.now(); setClock(0); lastI = -1; shown = null; tick(); });
+  $('again').addEventListener('click', function(){
+    var c = Y.cart.load(); o.items.forEach(function(L){ c[L.key] = (c[L.key]||0) + L.qty; }); Y.cart.save(c); location.href = 'checkout.html';
+  });
+})();
+</script>
+</body>
+</html>

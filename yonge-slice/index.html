@@ -6,7 +6,7 @@
 <style>:root{color-scheme:light}body{margin:0}img{max-width:100%}</style>
 <title>Yonge Slice</title>
 <meta property="og:title" content="Yonge Slice – Pizza Shop Website (Concept)">
-<meta property="og:description" content="A phone-first pizza shop site with a working order builder. Designed and built by Geo T George.">
+<meta property="og:description" content="A phone-first pizza shop site with a working order builder, checkout and live order tracker. Designed and built by Geo T George.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://geo2002.github.io/yonge-slice/">
 <meta property="og:image" content="https://geo2002.github.io/yonge-slice/preview.png">
@@ -34,6 +34,7 @@
   --crust:#D9914C; --sauce:#D9442A; --cheese:#F3C964; --basil:#4ADE80; --star:#FBBF24; color-scheme:dark}
 
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:1.0625rem;line-height:1.6;-webkit-font-smoothing:antialiased;padding-bottom:var(--bar-h)}
 h1,h2,h3{font-family:var(--display);margin:0;line-height:1.05;text-wrap:balance;font-weight:600}
 h2{font-size:clamp(2rem,6vw,3rem)}
@@ -222,6 +223,7 @@ html{scroll-behavior:smooth}
       <li><a href="#visit">Hours &amp; location</a></li>
     </ul>
     <div class="nav-right">
+      <a class="btn btn-ghost" href="track.html" id="track-link" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="txt">Track</span></a>
       <a class="btn btn-primary" href="#menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14l-1.5 10h-11z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg><span class="txt">Order</span></a>
       <button class="menu-btn" type="button" id="menu-btn" aria-expanded="false" aria-controls="drawer" aria-label="Open menu">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -372,100 +374,26 @@ html{scroll-behavior:smooth}
       <button class="x" type="button" id="o-close" aria-label="Close order"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <ul class="o-list" id="o-list"></ul>
     <div class="o-tot"><span>Total before tax</span><span id="o-total">$0.00</span></div>
-    <p class="o-note">This is a demo shop, so online checkout is turned off. A real version would take payment here or send the order to the kitchen.</p>
+    <a class="btn btn-primary" href="checkout.html">Go to checkout
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     <button class="btn btn-ghost" type="button" id="o-clear">Clear order</button>
   </div>
 </dialog>
 
+<script src="shop.js"></script>
 <script>
 (function(){
-  /* ---------- pizza drawings (original SVG) ---------- */
-  function pie(t){
-    var s = '<circle cx="100" cy="100" r="92" fill="var(--crust)"/><circle cx="100" cy="100" r="80" fill="var(--sauce)"/>';
-    if (t.cheese!==false) s += '<circle cx="100" cy="100" r="74" fill="var(--cheese)"/>';
-    var seed = t.seed||1; function rnd(){ seed = (seed*9301+49297)%233280; return seed/233280; }
-    (t.tops||[]).forEach(function(top){
-      for (var i=0;i<top.n;i++){
-        var a = rnd()*Math.PI*2, r = 12 + rnd()*54, x = 100+Math.cos(a)*r, y = 100+Math.sin(a)*r;
-        if (top.k==='pep') s += '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="9" fill="#B3261E"/><circle cx="'+(x-2).toFixed(1)+'" cy="'+(y-2).toFixed(1)+'" r="2.5" fill="#D9553F"/>';
-        if (top.k==='basil') s += '<ellipse cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" rx="8" ry="4.5" fill="#2F7D32" transform="rotate('+(rnd()*180).toFixed(0)+' '+x.toFixed(1)+' '+y.toFixed(1)+')"/>';
-        if (top.k==='mush') s += '<path d="M'+(x-7).toFixed(1)+' '+y.toFixed(1)+'a7 6 0 0 1 14 0z" fill="#C9B79C"/><rect x="'+(x-2).toFixed(1)+'" y="'+y.toFixed(1)+'" width="4" height="6" rx="1" fill="#B39E80"/>';
-        if (top.k==='olive') s += '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="5" fill="none" stroke="#2B2B2B" stroke-width="3"/>';
-        if (top.k==='pepper') s += '<path d="M'+(x-8).toFixed(1)+' '+y.toFixed(1)+'q8 -8 16 0" fill="none" stroke="#3A9D3A" stroke-width="4" stroke-linecap="round"/>';
-        if (top.k==='pine') s += '<rect x="'+(x-5).toFixed(1)+'" y="'+(y-5).toFixed(1)+'" width="10" height="10" rx="2" fill="#F5D44B" transform="rotate(20 '+x.toFixed(1)+' '+y.toFixed(1)+')"/>';
-        if (top.k==='ham') s += '<rect x="'+(x-6).toFixed(1)+'" y="'+(y-6).toFixed(1)+'" width="12" height="12" rx="3" fill="#E58C8C"/>';
-        if (top.k==='onion') s += '<path d="M'+(x-7).toFixed(1)+' '+y.toFixed(1)+'a7 7 0 0 1 14 0" fill="none" stroke="#B57AB8" stroke-width="3"/>';
-      }
-    });
-    return s;
-  }
-  function side(k){
-    if (k==='knots') return '<circle cx="70" cy="110" r="30" fill="var(--crust)"/><circle cx="130" cy="110" r="30" fill="var(--crust)"/><circle cx="100" cy="70" r="30" fill="var(--crust)"/><path d="M55 105q15-15 30 0M115 105q15-15 30 0M85 65q15-15 30 0" stroke="#FFF3D6" stroke-width="5" fill="none" stroke-linecap="round"/>';
-    if (k==='wings') return '<ellipse cx="80" cy="95" rx="34" ry="22" fill="#C2561B" transform="rotate(-20 80 95)"/><ellipse cx="125" cy="115" rx="34" ry="22" fill="#B8481A" transform="rotate(15 125 115)"/><circle cx="100" cy="150" r="16" fill="#F3EEE4"/>';
-    if (k==='salad') return '<circle cx="100" cy="110" r="70" fill="#F3EEE4"/><circle cx="85" cy="100" r="22" fill="#4E9A3B"/><circle cx="120" cy="95" r="20" fill="#68B04F"/><circle cx="105" cy="125" r="20" fill="#3F8A31"/><circle cx="125" cy="125" r="8" fill="#D9442A"/><circle cx="80" cy="128" r="7" fill="#D9442A"/>';
-    if (k==='pop') return '<rect x="70" y="40" width="60" height="120" rx="14" fill="#D9442A"/><rect x="70" y="80" width="60" height="30" fill="#FFF3D6"/><rect x="82" y="30" width="36" height="14" rx="4" fill="#9CA3AF"/>';
-    if (k==='water') return '<path d="M85 30h30v18l12 16v96a10 10 0 0 1-10 10H83a10 10 0 0 1-10-10V64l12-16z" fill="#BFDBFE"/><rect x="73" y="90" width="54" height="30" fill="#3B82F6"/>';
-    if (k==='cookie') return '<circle cx="100" cy="105" r="62" fill="#D59A55"/><circle cx="80" cy="90" r="7" fill="#4A2C17"/><circle cx="115" cy="85" r="6" fill="#4A2C17"/><circle cx="105" cy="120" r="7" fill="#4A2C17"/><circle cx="75" cy="125" r="5" fill="#4A2C17"/><circle cx="130" cy="115" r="5" fill="#4A2C17"/>';
-    if (k==='cannoli') return '<rect x="40" y="85" width="120" height="40" rx="20" fill="#E3B26E" transform="rotate(-15 100 105)"/><circle cx="45" cy="117" r="17" fill="#FFF8EC"/><circle cx="155" cy="88" r="17" fill="#FFF8EC"/>';
-    return '';
-  }
+  /* menu data, drawings and pricing live in shop.js (shared with checkout and tracker) */
+  var Y = window.YS, pie = Y.pie, side = Y.side, menu = Y.menu, byId = Y.byId, SIZES = Y.SIZES, CRUSTS = Y.CRUSTS,
+      isPie = Y.isPie, sizePrice = Y.sizePrice, money = Y.money;
   document.getElementById('hero-pie').innerHTML = pie({seed:7,tops:[{k:'pep',n:9},{k:'basil',n:7},{k:'mush',n:5}]});
-
-  /* ---------- menu data (example prices, CAD) ---------- */
-  var menu = {
-    Classics:[
-      {id:'deluxe',n:'Deluxe',d:'Pepperoni, sausage, mushrooms, green peppers, onion.',p:19.49,art:{seed:21,tops:[{k:'pep',n:6},{k:'mush',n:5},{k:'pepper',n:5},{k:'onion',n:4}]},tag:'Popular'},
-      {id:'meat',n:'Meat Stack',d:'Pepperoni, ham, sausage, beef and bacon.',p:20.99,art:{seed:23,tops:[{k:'pep',n:8},{k:'ham',n:7}]}},
-      {id:'works',n:'The Works',d:'Six meats and five veggies on one pie.',p:21.99,art:{seed:25,tops:[{k:'pep',n:6},{k:'ham',n:4},{k:'mush',n:4},{k:'pepper',n:4},{k:'olive',n:4},{k:'onion',n:3}]}},
-      {id:'pep2',n:'Double Pepperoni',d:'Two layers of cup-and-char pepperoni.',p:18.99,art:{seed:5,tops:[{k:'pep',n:14}]},tag:'Bestseller'},
-      {id:'pepov',n:'Pepperoni Overload',d:'Extra pepperoni, extra cheese, parmesan.',p:19.49,art:{seed:27,tops:[{k:'pep',n:18}]}},
-      {id:'canadian',n:'Canadian',d:'Pepperoni, mushrooms and bacon.',p:18.99,art:{seed:29,tops:[{k:'pep',n:7},{k:'mush',n:6}]}},
-      {id:'haw',n:'Hawaiian',d:'Smoked ham and pineapple.',p:18.49,art:{seed:11,tops:[{k:'ham',n:8},{k:'pine',n:8}]}},
-      {id:'philly',n:'Philly Steak',d:'Shaved steak, onions, green peppers, provolone.',p:20.49,art:{seed:31,tops:[{k:'ham',n:6},{k:'onion',n:6},{k:'pepper',n:5}]}},
-      {id:'slice',n:'Cheese Slice',d:'One big slice, ready right now.',p:3.99,size:'Slice',art:{seed:2,tops:[]},tag:'$4'}
-    ],
-    Chicken:[
-      {id:'bbq',n:'BBQ Chicken Bacon',d:'Grilled chicken, bacon, onion, smoky BBQ sauce.',p:19.99,art:{seed:33,tops:[{k:'ham',n:6},{k:'pep',n:4},{k:'onion',n:5}]}},
-      {id:'alfredo',n:'Chicken Bacon Alfredo',d:'Creamy alfredo base, chicken, bacon, spinach.',p:20.49,art:{seed:35,tops:[{k:'ham',n:6},{k:'basil',n:6}]}},
-      {id:'hhranch',n:'Hot Honey Chicken Ranch',d:'Chicken, bacon, jalapeños, ranch and hot honey.',p:20.49,art:{seed:37,tops:[{k:'ham',n:6},{k:'pepper',n:6}]},tag:'Spicy'},
-      {id:'cbranch',n:'Chicken Bacon Ranch',d:'Chicken, bacon, tomato and ranch drizzle.',p:19.99,art:{seed:39,tops:[{k:'ham',n:7},{k:'pep',n:4}]}}
-    ],
-    Veggie:[
-      {id:'roastveg',n:'Roasted Veggie',d:'Roasted red peppers, spinach, onion, feta, tomato.',p:18.99,art:{seed:41,tops:[{k:'pepper',n:6},{k:'basil',n:6},{k:'onion',n:4}]}},
-      {id:'six',n:'Six Cheese',d:'Mozzarella, provolone, cheddar, parmesan, feta, asiago.',p:18.99,art:{seed:43,tops:[]}},
-      {id:'spinfeta',n:'Spinach and Feta',d:'Spinach, feta, garlic, creamy white base.',p:18.49,art:{seed:45,tops:[{k:'basil',n:12}]}},
-      {id:'veg',n:'Veggie',d:'Mushrooms, green peppers, onion, olives, tomato.',p:17.99,art:{seed:9,tops:[{k:'mush',n:6},{k:'pepper',n:6},{k:'onion',n:5},{k:'olive',n:5}]}},
-      {id:'marg',n:'Margherita',d:'Tomato, fresh mozzarella, basil, olive oil.',p:16.99,art:{seed:3,tops:[{k:'basil',n:8}]},tag:'Classic'}
-    ],
-    Sides:[
-      {id:'knots',n:'Garlic Knots',d:'Six knots, garlic butter, parmesan.',p:6.49,size:'6 pcs',art:'knots'},
-      {id:'wings',n:'Honey Hot Wings',d:'Ten wings with ranch on the side.',p:13.99,size:'10 pcs',art:'wings'},
-      {id:'salad',n:'House Salad',d:'Greens, cherry tomato, lemon dressing.',p:7.99,art:'salad'}
-    ],
-    Drinks:[
-      {id:'pop',n:'Can of Pop',d:'Cola, lemon-lime or orange.',p:1.99,size:'355 ml',art:'pop'},
-      {id:'water',n:'Sparkling Water',d:'Lightly carbonated, no sugar.',p:2.49,size:'500 ml',art:'water'}
-    ],
-    Desserts:[
-      {id:'cookie',n:'Choc Chunk Cookie',d:'Baked fresh every afternoon.',p:2.99,art:'cookie'},
-      {id:'cannoli',n:'Mini Cannoli',d:'Two shells, ricotta and orange zest.',p:5.49,size:'2 pcs',art:'cannoli'}
-    ]
-  };
-  var byId = {}; Object.keys(menu).forEach(function(c){ menu[c].forEach(function(i){ byId[i.id]=i; }); });
-  /* sizes and crusts for pies: Medium is the listed price */
-  var SIZES = [{l:'Small',in:10,d:-3},{l:'Medium',in:12,d:0},{l:'Large',in:14,d:3},{l:'X-Large',in:16,d:6}];
-  var CRUSTS = ['Hand Tossed','Thin Crust'];
-  function isPie(i){ return ['Classics','Chicken','Veggie'].some(function(c){ return menu[c].indexOf(i)>-1; }) && i.id!=='slice'; }
-  function sizePrice(i,l){ var z = SIZES.filter(function(x){return x.l===l;})[0]||SIZES[1]; return Math.round((i.p+z.d)*100)/100; }
   var sel = {}; /* remembers each card's chosen size and crust */
   function pick(i){ if (!sel[i.id]) sel[i.id] = {size:'Medium', crust:'Hand Tossed'}; return sel[i.id]; }
   var cart = {}; /* key: id|size|crust -> qty */
   try { cart = JSON.parse(localStorage.getItem('ys-cart-v2')||'{}') || {}; } catch(e){ cart = {}; }
   function save(){ try { localStorage.setItem('ys-cart-v2', JSON.stringify(cart)); } catch(e){} }
   function keyFor(i){ if (!isPie(i)) return i.id; var p = pick(i); return i.id+'|'+p.size+'|'+p.crust; }
-  function lineOf(k){ var parts = k.split('|'), i = byId[parts[0]]; if (!i) return null;
-    return parts.length>1 ? {name:i.n+' \u00b7 '+parts[1]+', '+parts[2], price:sizePrice(i,parts[1])} : {name:i.n, price:i.p}; }
-  var money = function(v){ return '$' + v.toFixed(2); };
+  function lineOf(k){ var L = Y.lineOf(k); if (!L) return null; return {name: L.name + (L.detail ? ' \u00b7 ' + L.detail : ''), price: L.price}; }
 
   var tabs = document.getElementById('tabs'), grid = document.getElementById('grid'), active = 'Pizza';
   Object.keys(menu).forEach(function(c){
@@ -548,6 +476,10 @@ html{scroll-behavior:smooth}
   document.getElementById('o-clear').addEventListener('click', function(){ cart={}; save(); dlg.close(); render(); });
   window.addEventListener('resize', updateBar);
   select('Classics');
+  /* show Track while an order is still in progress */
+  (function(){ var o = Y.orders.list()[0]; if (!o) return; var st = Y.STAGES[o.mode], end = st[st.length-1].t;
+    var sim = (o.clock.sim + (Date.now()-o.clock.real)/1000*o.clock.speed)/60;
+    if (sim < end + 30){ var t = document.getElementById('track-link'); t.hidden = false; t.href = 'track.html?o=' + o.id; } })();
 
   /* ---------- drawer ---------- */
   var mb = document.getElementById('menu-btn'), drawer = document.getElementById('drawer');

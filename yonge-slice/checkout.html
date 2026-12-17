@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Checkout · Yonge Slice</title>
+<meta name="description" content="Checkout for Yonge Slice, a fictional pizza shop designed and built by Geo T George.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="shop.css">
+<style>
+.page{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;padding-block:1.5rem 7rem}
+.head{display:flex;flex-direction:column;gap:.4rem;padding-block:1rem .5rem}
+.steps-n{display:inline-grid;place-items:center;width:1.8rem;height:1.8rem;border-radius:50%;background:var(--primary-soft);font-family:var(--display);font-weight:600;font-size:1rem;flex:none}
+.card h2{display:flex;align-items:center;gap:.6rem}
+.side{display:flex;flex-direction:column;gap:1rem}
+.promo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem}
+.promo .btn{min-height:48px}
+.promo-ok{display:flex;justify-content:space-between;align-items:center;gap:.5rem;background:color-mix(in srgb,var(--basil) 12%,transparent);border:1px dashed var(--basil);border-radius:14px;padding:.55rem .55rem .55rem .9rem;font-weight:800}
+.promo-ok button{border:0;background:transparent;cursor:pointer;font-weight:800;text-decoration:underline;min-height:36px;padding:0 .4rem}
+.zone{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem}
+.zone .btn{min-height:40px;padding:0 1rem;font-size:.95rem}
+.pickup-card{display:flex;gap:1rem;align-items:center}
+.pickup-card .pin{flex:none;width:3rem;height:3rem;border-radius:50%;background:var(--primary-soft);display:grid;place-items:center}
+.pickup-card .pin svg{width:1.4rem;height:1.4rem;fill:none;stroke:var(--primary);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.radios{display:flex;flex-direction:column;gap:.5rem}
+.radio{display:flex;align-items:center;gap:.75rem;min-height:52px;padding:.5rem 1rem;border:2px solid var(--line);border-radius:14px;cursor:pointer;font-weight:700}
+.radio:has(input:checked){border-color:var(--primary);background:var(--primary-soft)}
+.radio input{width:1.15rem;height:1.15rem;accent-color:var(--primary);flex:none}
+.radio small{display:block;color:var(--muted);font-weight:600;font-size:.88rem}
+.custom-tip{display:grid;grid-template-columns:auto minmax(0,9rem);align-items:center;gap:.6rem}
+.place{display:none}
+.mbar{position:fixed;left:0;right:0;bottom:0;z-index:25;padding:.6rem max(16px, env(safe-area-inset-right, 0px)) calc(.6rem + env(safe-area-inset-bottom,0px)) max(16px, env(safe-area-inset-left, 0px));background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -8px 24px -16px rgba(28,25,23,.35)}
+.mbar .btn{width:100%;justify-content:space-between}
+.empty{text-align:center;align-items:center;padding-block:3rem}
+.empty svg{width:6rem;height:6rem}
+@media (min-width:900px){
+  .page{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start;gap:1.5rem;padding-bottom:4rem}
+  .side{position:sticky;top:6rem}
+  .place{display:flex}
+  .mbar{display:none}
+}
+.spin{width:1.1rem;height:1.1rem;border-radius:50%;border:3px solid currentColor;border-right-color:transparent;animation:rot .7s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<div class="wrap top">
+  <nav class="nav" aria-label="Main">
+    <a class="brand" href="./" aria-label="Yonge Slice home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 29 27H3Z" fill="var(--cheese)" stroke="var(--crust)" stroke-width="3" stroke-linejoin="round"/><circle cx="14" cy="17" r="2.4" fill="var(--sauce)"/><circle cx="19" cy="22" r="2.2" fill="var(--sauce)"/><circle cx="11" cy="23" r="1.8" fill="var(--sauce)"/></svg>
+      Yonge Slice
+    </a>
+    <a class="btn btn-ghost" href="./#menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg><span class="txt">Back to menu</span></a>
+  </nav>
+</div>
+
+<main class="wrap">
+  <div class="head">
+    <span class="label">Checkout</span>
+    <h1>Almost pizza time.</h1>
+  </div>
+
+  <section class="card empty" id="empty" hidden>
+    <svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92" fill="var(--soft)"/><path d="M100 30 160 150H40Z" fill="var(--cheese)" stroke="var(--crust)" stroke-width="10" stroke-linejoin="round" opacity=".55"/></svg>
+    <h2>Your order is empty</h2>
+    <p class="muted">Add a pizza or two from the menu, then come back here.</p>
+    <a class="btn btn-primary" href="./#menu">Browse the menu</a>
+  </section>
+
+  <form class="page" id="form" novalidate hidden>
+    <div style="display:flex;flex-direction:column;gap:1rem;min-width:0">
+
+      <section class="card" aria-labelledby="h-how">
+        <h2 id="h-how"><span class="steps-n" aria-hidden="true">1</span>How do you want it?</h2>
+        <div class="seg" role="radiogroup" aria-labelledby="h-how">
+          <input type="radio" name="mode" id="m-del" value="delivery" checked><label for="m-del"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 17h6l-3-7h-3M15 10h3l2 4"/></svg>Delivery</label>
+          <input type="radio" name="mode" id="m-pick" value="pickup"><label for="m-pick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14l-1.5 10h-11z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>Pickup</label>
+        </div>
+        <p class="muted" id="how-note">Delivered in about 28 minutes.</p>
+      </section>
+
+      <section class="card" aria-labelledby="h-you">
+        <h2 id="h-you"><span class="steps-n" aria-hidden="true">2</span>Your details</h2>
+        <div class="row two">
+          <div class="field"><label for="name">Name</label>
+            <input class="input" id="name" name="name" autocomplete="name" required aria-describedby="name-err">
+            <span class="err" id="name-err" hidden>Please enter your name.</span></div>
+          <div class="field"><label for="phone">Phone</label>
+            <input class="input" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(416) 555-0123" required aria-describedby="phone-err">
+            <span class="err" id="phone-err" hidden>Enter a 10-digit phone number.</span></div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="h-where" id="where-del">
+        <h2 id="h-where"><span class="steps-n" aria-hidden="true">3</span>Where should we bring it?</h2>
+        <div class="row addr">
+          <div class="field"><label for="street">Street address</label>
+            <input class="input" id="street" name="street" autocomplete="address-line1" placeholder="1 St Clair Ave W" aria-describedby="street-err">
+            <span class="err" id="street-err" hidden>Please enter your street address.</span></div>
+          <div class="field"><label for="unit">Unit or buzzer <span class="muted" style="font-weight:600">(optional)</span></label>
+            <input class="input" id="unit" name="unit" autocomplete="address-line2"></div>
+        </div>
+        <div class="field"><label for="postal">Postal code</label>
+          <input class="input" id="postal" name="postal" autocomplete="postal-code" placeholder="M4T 1A1" maxlength="7" style="max-width:12rem;text-transform:uppercase" aria-describedby="postal-help postal-err">
+          <small id="postal-help">We deliver within about 3 km of Yonge and St Clair.</small>
+          <div class="zone" id="postal-err" hidden><span class="err" id="postal-msg"></span><button class="btn btn-ghost" type="button" id="to-pickup">Switch to pickup</button></div></div>
+        <div class="field"><label for="notes">Notes for the driver <span class="muted" style="font-weight:600">(optional)</span></label>
+          <textarea class="input" id="notes" name="notes" placeholder="Side door, ring twice…"></textarea></div>
+      </section>
+
+      <section class="card" aria-labelledby="h-pick" id="where-pick" hidden>
+        <h2 id="h-pick"><span class="steps-n" aria-hidden="true">3</span>Pick it up here</h2>
+        <div class="pickup-card">
+          <span class="pin" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.3-7-11a7 7 0 0 1 14 0c0 4.7-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
+          <div><b>Yonge St &amp; St Clair Ave</b><p class="muted">Southeast corner, two minutes from St Clair station. Ready in about 15 minutes.</p></div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="h-tip" id="tip-card">
+        <h2 id="h-tip"><span class="steps-n" aria-hidden="true">4</span>Tip your driver</h2>
+        <div class="seg" role="radiogroup" aria-labelledby="h-tip" id="tips">
+          <input type="radio" name="tip" id="t0" value="0"><label for="t0">None</label>
+          <input type="radio" name="tip" id="t10" value=".10"><label for="t10">10%</label>
+          <input type="radio" name="tip" id="t15" value=".15" checked><label for="t15">15%</label>
+          <input type="radio" name="tip" id="t18" value=".18"><label for="t18">18%</label>
+          <input type="radio" name="tip" id="tc" value="custom"><label for="tc">Other</label>
+        </div>
+        <div class="custom-tip" id="custom-tip" hidden><label for="tip-amt" style="font-weight:800">Tip amount ($)</label>
+          <input class="input" id="tip-amt" type="number" min="0" step="0.5" inputmode="decimal" value="5"></div>
+        <p class="muted" style="font-size:.92rem">100% of tips go to your driver.</p>
+      </section>
+
+      <section class="card" aria-labelledby="h-pay">
+        <h2 id="h-pay"><span class="steps-n" aria-hidden="true" id="pay-n">5</span>How will you pay?</h2>
+        <div class="radios" id="pay"></div>
+        <p class="note">This is a demo shop: no payment is taken and no pizza is made. Your order goes to the tracker so you can follow it.</p>
+      </section>
+    </div>
+
+    <aside class="side" aria-labelledby="h-sum">
+      <section class="card">
+        <h2 id="h-sum">Your order</h2>
+        <ul class="lines" id="lines"></ul>
+        <div class="field">
+          <label for="promo">Promo code</label>
+          <div class="promo" id="promo-in"><input class="input" id="promo" autocomplete="off" placeholder="Try SLICE10" style="text-transform:uppercase"><button class="btn btn-ghost" type="button" id="promo-btn">Apply</button></div>
+          <div class="promo-ok" id="promo-ok" hidden><span id="promo-lbl"></span><button type="button" id="promo-rm">Remove</button></div>
+          <span class="err" id="promo-err" role="status" aria-live="polite"></span>
+        </div>
+        <div class="sums" id="sums" aria-live="polite"></div>
+        <span class="err" id="min-err" hidden></span>
+        <button class="btn btn-primary btn-block place" type="submit" id="place"><span>Place order</span><span class="amt" id="place-amt"></span></button>
+      </section>
+    </aside>
+
+    <div class="mbar"><button class="btn btn-primary" type="submit" id="place-m"><span>Place order</span><span id="place-amt-m"></span></button></div>
+  </form>
+</main>
+
+<footer><div class="wrap">Yonge Slice is a fictional pizza shop, designed and built by Geo T George as a portfolio project. Prices and promo codes are examples.</div></footer>
+
+<script src="shop.js"></script>
+<script>
+(function(){
+  var Y = window.YS, money = Y.money, $ = function(id){ return document.getElementById(id); };
+  var cart = Y.cart.load(), form = $('form');
+  var state = {mode:'delivery', promo:null, tip:.15, tipAmt:null};
+
+  function lines(){ return Object.keys(cart).map(function(k){ var L = Y.lineOf(k); if (!L) return null; L.key = k; L.qty = cart[k]; return L; }).filter(Boolean); }
+  function q(){ return Y.quote({lines:lines(), mode:state.mode, promo:state.promo, tipPct:state.tip, tipAmt:state.tipAmt}); }
+
+  if (!lines().length){ $('empty').hidden = false; return; }
+  form.hidden = false;
+
+  /* ---------- order summary ---------- */
+  function renderLines(){
+    $('lines').innerHTML = lines().map(function(L){
+      return '<li class="line"><span class="th" aria-hidden="true"><svg viewBox="0 0 200 200">'+Y.artFor(L.item)+'</svg></span>'+
+        '<span><b>'+L.name+'</b><small>'+(L.detail||'')+'</small><br><span class="qty"><button type="button" data-dec="'+L.key+'" aria-label="Remove one '+L.name+'">−</button><output>'+L.qty+'</output><button type="button" data-inc="'+L.key+'" aria-label="Add one '+L.name+'">+</button></span></span>'+
+        '<span class="amt">'+money(L.qty*L.price)+'</span></li>';
+    }).join('');
+  }
+  $('lines').addEventListener('click', function(e){
+    var inc = e.target.closest('[data-inc]'), dec = e.target.closest('[data-dec]'), k;
+    if (inc){ k = inc.getAttribute('data-inc'); cart[k]++; }
+    else if (dec){ k = dec.getAttribute('data-dec'); cart[k]--; if (cart[k]<=0) delete cart[k]; }
+    else return;
+    Y.cart.save(cart);
+    if (!lines().length){ form.hidden = true; $('empty').hidden = false; return; }
+    renderLines(); renderSums();
+    var again = document.querySelector('[data-inc="'+k+'"]'); if (again) again.focus();
+  });
+
+  function renderSums(){
+    var t = q(), R = Y.RULES, html = '<div><span>Subtotal</span><span>'+money(t.sub)+'</span></div>';
+    if (t.disc) html += '<div class="save"><span>Promo ('+state.promo+')</span><span>'+money(-t.disc)+'</span></div>';
+    if (state.mode==='delivery') html += '<div><span>Delivery'+(t.fee===0?'':' <small class="muted">(free over $'+R.freeDeliveryOver+')</small>')+'</span><span>'+(t.fee===0?'<b style="color:var(--basil)">Free</b>':money(t.fee))+'</span></div>';
+    html += '<div><span>HST (13%)</span><span>'+money(t.tax)+'</span></div>';
+    if (state.mode==='delivery') html += '<div><span>Driver tip</span><span>'+money(t.tip)+'</span></div>';
+    html += '<div class="total"><span>Total</span><span>'+money(t.total)+'</span></div>';
+    $('sums').innerHTML = html;
+    $('place-amt').textContent = money(t.total); $('place-amt-m').textContent = money(t.total);
+    var short = state.mode==='delivery' && t.sub < R.deliveryMin;
+    $('min-err').hidden = !short;
+    if (short) $('min-err').textContent = 'Delivery orders start at '+money(R.deliveryMin)+'. Add '+money(R.deliveryMin - t.sub)+' more, or switch to pickup.';
+    $('promo-err').textContent = t.promoNote || '';
+  }
+
+  /* ---------- delivery or pickup ---------- */
+  function setMode(m){
+    state.mode = m;
+    $('m-del').checked = m==='delivery'; $('m-pick').checked = m==='pickup';
+    $('where-del').hidden = m!=='delivery'; $('where-pick').hidden = m!=='pickup'; $('tip-card').hidden = m!=='delivery';
+    $('pay-n').textContent = m==='delivery' ? '5' : '4';
+    $('how-note').textContent = m==='delivery' ? 'Delivered in about 28 minutes.' : 'Ready at the counter in about 15 minutes.';
+    $('pay').innerHTML = m==='delivery'
+      ? '<label class="radio"><input type="radio" name="pay" value="Card at the door" checked><span>Card at the door<small>Debit, Visa or Mastercard. The driver brings a terminal.</small></span></label><label class="radio"><input type="radio" name="pay" value="Cash"><span>Cash<small>Let us know in the notes if you need change.</small></span></label>'
+      : '<label class="radio"><input type="radio" name="pay" value="Pay at the counter" checked><span>Pay at the counter<small>Card or cash when you pick up.</small></span></label>';
+    renderSums();
+  }
+  form.addEventListener('change', function(e){
+    if (e.target.name==='mode') setMode(e.target.value);
+    if (e.target.name==='tip'){
+      var custom = e.target.value==='custom';
+      $('custom-tip').hidden = !custom;
+      state.tip = custom ? 0 : parseFloat(e.target.value); state.tipAmt = custom ? Math.max(0, parseFloat($('tip-amt').value)||0) : null;
+      renderSums(); if (custom) $('tip-amt').focus();
+    }
+  });
+  $('tip-amt').addEventListener('input', function(){ state.tipAmt = Math.max(0, parseFloat(this.value)||0); renderSums(); });
+  $('to-pickup').addEventListener('click', function(){ setMode('pickup'); $('m-pick').focus(); });
+
+  /* ---------- promo codes ---------- */
+  function applyPromo(){
+    var code = $('promo').value.trim().toUpperCase().replace(/\s+/g,'');
+    if (!code){ $('promo-err').textContent = 'Enter a code first.'; return; }
+    if (!Y.RULES.promos[code]){ $('promo-err').textContent = 'That code isn’t valid. Try SLICE10, LATENIGHT or FREEDELIVERY.'; return; }
+    state.promo = code;
+    $('promo-lbl').textContent = code + ' · ' + Y.RULES.promos[code].label;
+    $('promo-in').hidden = true; $('promo-ok').hidden = false; renderSums();
+  }
+  $('promo-btn').addEventListener('click', applyPromo);
+  $('promo').addEventListener('keydown', function(e){ if (e.key==='Enter'){ e.preventDefault(); applyPromo(); } });
+  $('promo-rm').addEventListener('click', function(){ state.promo = null; $('promo').value=''; $('promo-ok').hidden = true; $('promo-in').hidden = false; renderSums(); $('promo').focus(); });
+
+  /* ---------- input helpers + validation ---------- */
+  $('phone').addEventListener('input', function(){
+    var d = this.value.replace(/\D/g,'').replace(/^1(?=\d{10})/,'').slice(0,10), out = d;
+    if (d.length>6) out = '('+d.slice(0,3)+') '+d.slice(3,6)+'-'+d.slice(6);
+    else if (d.length>3) out = '('+d.slice(0,3)+') '+d.slice(3);
+    this.value = out;
+  });
+  $('postal').addEventListener('input', function(){
+    var v = this.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
+    this.value = v.length>3 ? v.slice(0,3)+' '+v.slice(3) : v;
+  });
+  function flag(id, bad, msgId){ $(id).setAttribute('aria-invalid', bad); $(msgId||id+'-err').hidden = !bad; return bad; }
+  function validate(){
+    var bad = [];
+    if (flag('name', $('name').value.trim().length < 2)) bad.push('name');
+    if (flag('phone', $('phone').value.replace(/\D/g,'').length !== 10)) bad.push('phone');
+    if (state.mode==='delivery'){
+      if (flag('street', $('street').value.trim().length < 4)) bad.push('street');
+      var pc = $('postal').value.replace(/\s/g,''), msg = '';
+      if (!/^[A-Z]\d[A-Z]\d[A-Z]\d$/.test(pc)) msg = 'Enter a postal code like M4T 1A1.';
+      else if (Y.RULES.zone.indexOf(pc.slice(0,3)) < 0) msg = pc.slice(0,3) + ' is outside our delivery area.';
+      $('postal-msg').textContent = msg; $('to-pickup').hidden = !msg || msg.indexOf('outside')<0;
+      if (flag('postal', !!msg)) bad.push('postal');
+      if (q().sub < Y.RULES.deliveryMin) bad.push('min-err');
+    }
+    return bad;
+  }
+  ['name','phone','street','postal'].forEach(function(id){
+    $(id).addEventListener('blur', function(){ if (this.getAttribute('aria-invalid')==='true') validate(); });
+  });
+
+  /* ---------- place order ---------- */
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    var bad = validate();
+    if (bad.length){ var first = $(bad[0]); first.scrollIntoView({block:'center', behavior:'smooth'}); if (first.focus && bad[0]!=='min-err') first.focus({preventScroll:true}); return; }
+    var t = q(), now = Date.now();
+    var order = {
+      id: Y.orders.newId(), created: now, mode: state.mode,
+      customer: {name:$('name').value.trim(), phone:$('phone').value},
+      address: state.mode==='delivery' ? {street:$('street').value.trim(), unit:$('unit').value.trim(), postal:$('postal').value, notes:$('notes').value.trim()} : null,
+      items: lines().map(function(L){ return {key:L.key, id:L.id, name:L.name, detail:L.detail, size:L.size||null, qty:L.qty, price:L.price}; }),
+      pay: (form.querySelector('[name="pay"]:checked')||{}).value,
+      promo: state.promo, totals: {sub:t.sub, disc:t.disc, fee:t.fee, tax:t.tax, tip:t.tip, total:t.total},
+      clock: {sim:0, real:now, speed:20} /* demo runs 20x faster than real time */
+    };
+    Y.orders.put(order); Y.cart.clear();
+    [$('place'), $('place-m')].forEach(function(b){ b.disabled = true; b.innerHTML = '<span class="spin" aria-hidden="true"></span><span>Sending to the kitchen…</span>'; });
+    setTimeout(function(){ location.href = 'track.html?o=' + order.id; }, 900);
+  });
+
+  renderLines(); setMode('delivery');
+})();
+</script>
+</body>
+</html>
