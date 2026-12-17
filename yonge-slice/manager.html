@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Manager dashboard · Yonge Slice</title>
+<meta name="description" content="Store manager dashboard for Yonge Slice, a fictional pizza shop: sales, labour, scheduling and customer incidents. Designed and built by Geo T George.">
+<meta property="og:title" content="Yonge Slice – Store Manager Dashboard (Concept)">
+<meta property="og:description" content="Sales vs labour, a live order board, a 12-person schedule with labour cost, and a customer incident log. Built by Geo T George.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="shop.css">
+<style>
+:root{--good:var(--basil);--warn:#B45309;--bad:var(--error)}
+@media (prefers-color-scheme: dark){:root{--warn:#FBBF24}}
+body{font-size:1rem}
+.page{display:flex;flex-direction:column;gap:1rem;padding-block:1rem 4rem}
+.hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:1rem;padding-top:1rem}
+.hd h1{font-size:clamp(2rem,6vw,3rem)}
+.hd p{color:var(--muted)}
+.tabs{display:flex;gap:.4rem;overflow-x:auto;scrollbar-width:none;padding:.3rem;border-radius:999px;background:var(--surface);border:1px solid var(--line);width:fit-content;max-width:100%}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;min-height:44px;padding:0 1.1rem;border-radius:999px;border:0;background:transparent;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:.45rem}
+.tab:hover{background:var(--soft)}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+.tab .n{min-width:1.4rem;height:1.4rem;padding:0 .35rem;border-radius:999px;background:var(--primary);color:var(--on-primary);font-size:.8rem;display:inline-grid;place-items:center}
+
+/* KPI cards */
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+@media (min-width:760px){.kpis{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.2rem;min-width:0}
+.kpi span{color:var(--muted);font-weight:700;font-size:.9rem}
+.kpi b{font-family:var(--display);font-weight:600;font-size:clamp(1.5rem,4vw,2rem);font-variant-numeric:tabular-nums;line-height:1.1}
+.kpi small{font-weight:800;font-size:.85rem;font-variant-numeric:tabular-nums}
+.up{color:var(--good)}.down{color:var(--bad)}.flat{color:var(--muted)}
+.kpi.alert{border-color:var(--warn);box-shadow:inset 4px 0 0 var(--warn)}
+
+.grid2{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem}
+@media (min-width:980px){.grid2{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}}
+.card-h{display:flex;justify-content:space-between;align-items:flex-start;gap:.75rem;flex-wrap:wrap}
+.card-h p{color:var(--muted);font-size:.92rem}
+.legend{display:flex;flex-wrap:wrap;gap:.4rem 1rem;font-size:.85rem;font-weight:700;color:var(--muted)}
+.legend i{display:inline-block;width:.8rem;height:.8rem;border-radius:3px;margin-right:.35rem;vertical-align:-1px}
+.chart{position:relative;width:100%}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{font-family:var(--body);font-size:11px;font-weight:700;fill:var(--muted)}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:10px;padding:.4rem .6rem;font-size:.82rem;font-weight:700;white-space:nowrap;transform:translate(-50%,calc(-100% - 8px));opacity:0;transition:opacity .15s;font-variant-numeric:tabular-nums;z-index:2}
+.tip.on{opacity:1}
+
+/* live orders */
+.orders{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.5rem;max-height:22rem;overflow:auto}
+.ord{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.75rem;align-items:center;padding:.65rem .75rem;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.ord b{font-variant-numeric:tabular-nums}
+.ord small{display:block;color:var(--muted);font-size:.82rem}
+.ord .amt{font-weight:800;font-variant-numeric:tabular-nums;text-align:right}
+.badge{display:inline-flex;align-items:center;gap:.3rem;padding:.15rem .55rem;border-radius:999px;font-size:.75rem;font-weight:800;white-space:nowrap;background:var(--soft);border:1px solid var(--line)}
+.badge.making,.badge.oven,.badge.check{background:var(--primary-soft);border-color:color-mix(in srgb,var(--primary) 40%,var(--line))}
+.badge.out{background:color-mix(in srgb,#3B82F6 16%,var(--surface));border-color:color-mix(in srgb,#3B82F6 40%,var(--line))}
+.badge.done{background:color-mix(in srgb,var(--basil) 14%,var(--surface));border-color:color-mix(in srgb,var(--basil) 40%,var(--line))}
+.web{font-size:.7rem;font-weight:800;color:var(--primary);text-transform:uppercase;letter-spacing:.04em}
+.ic{width:2.2rem;height:2.2rem;border-radius:50%;background:var(--primary-soft);display:grid;place-items:center}
+.ic svg{width:1.1rem;height:1.1rem;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* schedule */
+.sched-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px}
+table.sched{border-collapse:separate;border-spacing:0;width:100%;min-width:860px;font-variant-numeric:tabular-nums}
+.sched th,.sched td{padding:.35rem;border-bottom:1px solid var(--line);text-align:center;font-size:.88rem}
+.sched thead th{position:sticky;top:0;background:var(--surface);font-weight:800;padding-block:.6rem}
+.sched th.who{text-align:left;position:sticky;left:0;background:var(--surface);z-index:1;min-width:11rem;padding-left:.8rem}
+.sched th.who small{display:block;color:var(--muted);font-weight:700}
+.sched tfoot th,.sched tfoot td{background:var(--soft);font-weight:800}
+.sched tfoot th.who{background:var(--soft)}
+.shift{width:100%;min-height:42px;border-radius:10px;border:1px dashed var(--line);background:transparent;cursor:pointer;font-weight:800;font-size:.82rem;line-height:1.15;padding:.2rem}
+.shift:hover{border-color:var(--primary)}
+.shift.open{background:#FEF3C7;border:1px solid #FCD34D;color:#78350F}
+.shift.mid{background:#DBEAFE;border:1px solid #93C5FD;color:#1E3A8A}
+.shift.close{background:#EDE9FE;border:1px solid #C4B5FD;color:#4C1D95}
+.shift small{display:block;font-weight:700;opacity:.8}
+.today-col{background:color-mix(in srgb,var(--primary) 7%,transparent)}
+.pct{display:inline-block;padding:.1rem .45rem;border-radius:999px}
+.pct.ok{background:color-mix(in srgb,var(--basil) 15%,transparent);color:var(--good)}
+.pct.hi{background:color-mix(in srgb,var(--error) 14%,transparent);color:var(--bad)}
+.pct.lo{background:color-mix(in srgb,#B45309 14%,transparent);color:var(--warn)}
+.warns{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.4rem}
+.warns li{display:flex;gap:.55rem;align-items:flex-start;font-weight:700;font-size:.95rem}
+.warns li::before{content:"!";flex:none;width:1.3rem;height:1.3rem;border-radius:50%;background:var(--warn);color:#fff;display:grid;place-items:center;font-size:.8rem;font-weight:800;margin-top:.1rem}
+.warns li.ok::before{content:"✓";background:var(--good)}
+.sum3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}
+.sum3 div{background:var(--soft);border-radius:14px;padding:.75rem .9rem}
+.sum3 span{display:block;color:var(--muted);font-weight:700;font-size:.85rem}
+.sum3 b{font-family:var(--display);font-weight:600;font-size:1.35rem;font-variant-numeric:tabular-nums}
+.keyrow{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;font-size:.85rem;font-weight:700;color:var(--muted)}
+.keyrow .shift{width:auto;min-height:30px;padding:0 .6rem;cursor:default}
+
+/* incidents */
+.inc-tools{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:space-between;align-items:center}
+.inc-tools .seg{width:fit-content}
+.inc-tools .seg label{padding:0 1rem}
+.incs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.6rem}
+.inc{border:1px solid var(--line);border-radius:16px;padding:.9rem 1rem;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.4rem 1rem;background:var(--bg)}
+.inc h3{font-family:var(--body);font-weight:800;font-size:1rem;display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+.inc p{color:var(--muted);font-size:.93rem;grid-column:1/-1}
+.inc .meta{color:var(--muted);font-size:.85rem;font-weight:700}
+.inc .act{display:flex;gap:.4rem;align-items:flex-start}
+.inc .act button{min-height:36px;padding:0 .8rem;font-size:.85rem}
+.inc .res{grid-column:1/-1;font-size:.9rem;font-weight:700}
+.st-open{background:color-mix(in srgb,var(--error) 12%,var(--surface));border-color:color-mix(in srgb,var(--error) 35%,var(--line))}
+.st-res{background:color-mix(in srgb,var(--basil) 12%,var(--surface));border-color:color-mix(in srgb,var(--basil) 35%,var(--line))}
+dialog{width:min(32rem,calc(100% - 24px));max-height:calc(100% - 24px);border:1px solid var(--line);border-radius:24px;background:var(--surface);color:var(--ink);padding:0}
+dialog::backdrop{background:rgba(28,25,23,.6)}
+.dlg{padding:1.4rem;display:flex;flex-direction:column;gap:.9rem}
+.dlg-top{display:flex;justify-content:space-between;align-items:center}
+.x{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);cursor:pointer}
+.x svg{width:1.1rem;height:1.1rem;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+select.input{appearance:auto}
+.foot-note{font-size:.88rem;color:var(--muted)}
+@media (max-width:520px){.nav .btn .txt,.brand .muted{display:none}}
+</style>
+</head>
+<body>
+
+<div class="wrap top">
+  <nav class="nav" aria-label="Main">
+    <a class="brand" href="./" aria-label="Yonge Slice storefront">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 29 27H3Z" fill="var(--cheese)" stroke="var(--crust)" stroke-width="3" stroke-linejoin="round"/><circle cx="14" cy="17" r="2.4" fill="var(--sauce)"/><circle cx="19" cy="22" r="2.2" fill="var(--sauce)"/><circle cx="11" cy="23" r="1.8" fill="var(--sauce)"/></svg>
+      Yonge Slice <span class="muted" style="font-family:var(--body);font-weight:700;font-size:.95rem">· Manager</span>
+    </a>
+    <a class="btn btn-ghost" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14l-1.5 10h-11z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg><span class="txt">Storefront</span></a>
+  </nav>
+</div>
+
+<main class="wrap page">
+  <div class="hd">
+    <div style="display:flex;flex-direction:column;gap:.35rem">
+      <span class="label" id="today-lbl">Today</span>
+      <h1>Store dashboard</h1>
+      <p>Yonge St &amp; St Clair · <span id="clock"></span></p>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Dashboard sections">
+      <button class="tab" role="tab" id="t-over" aria-controls="p-over" aria-selected="true">Overview</button>
+      <button class="tab" role="tab" id="t-sched" aria-controls="p-sched" aria-selected="false" tabindex="-1">Schedule</button>
+      <button class="tab" role="tab" id="t-inc" aria-controls="p-inc" aria-selected="false" tabindex="-1">Incidents <span class="n" id="open-n"></span></button>
+    </div>
+  </div>
+
+  <!-- ================= OVERVIEW ================= -->
+  <section id="p-over" role="tabpanel" aria-labelledby="t-over" style="display:flex;flex-direction:column;gap:1rem">
+    <div class="kpis" id="kpis"></div>
+
+    <div class="grid2">
+      <section class="card" aria-labelledby="h-hour">
+        <div class="card-h">
+          <div><h2 id="h-hour">Sales by hour</h2><p>Today so far, against the forecast.</p></div>
+          <div class="legend"><span><i style="background:var(--primary)"></i>Actual</span><span><i style="background:var(--primary-soft);border:1px dashed var(--primary)"></i>Forecast</span><span><i style="background:var(--ink);height:3px"></i>Labour $</span></div>
+        </div>
+        <div class="chart" id="c-hour"></div>
+      </section>
+
+      <section class="card" aria-labelledby="h-live">
+        <div class="card-h">
+          <div><h2 id="h-live">Live orders</h2><p>Orders placed on the storefront show up here too.</p></div>
+          <a class="btn btn-ghost" href="./#menu" style="min-height:40px;padding:0 .9rem;font-size:.9rem">Place one</a>
+        </div>
+        <ul class="orders" id="orders" aria-live="polite"></ul>
+      </section>
+    </div>
+
+    <section class="card" aria-labelledby="h-week">
+      <div class="card-h">
+        <div><h2 id="h-week">This week: sales vs labour</h2><p>Labour comes from the schedule. Target labour is 22–27% of sales.</p></div>
+        <div class="legend"><span><i style="background:var(--crust)"></i>Sales</span><span><i style="background:var(--ink);height:3px"></i>Labour %</span><span><i style="background:color-mix(in srgb,var(--basil) 20%,transparent)"></i>Target band</span></div>
+      </div>
+      <div class="chart" id="c-week"></div>
+    </section>
+  </section>
+
+  <!-- ================= SCHEDULE ================= -->
+  <section id="p-sched" role="tabpanel" aria-labelledby="t-sched" hidden style="flex-direction:column;gap:1rem">
+    <section class="card" aria-labelledby="h-sched">
+      <div class="card-h">
+        <div><h2 id="h-sched">Weekly schedule</h2><p>Click a cell to change the shift. Hours, labour cost and labour % update as you go.</p></div>
+        <button class="btn btn-ghost" type="button" id="reset-sched" style="min-height:40px;padding:0 .9rem;font-size:.9rem">Reset to template</button>
+      </div>
+      <div class="keyrow"><span>Shifts:</span><span class="shift open">Open 10:30–4:30</span><span class="shift mid">Mid 4–10</span><span class="shift close">Close 5–1:30</span><span class="shift">Off</span></div>
+      <div class="sum3" id="sched-sum"></div>
+      <div class="sched-wrap"><table class="sched" id="sched"></table></div>
+    </section>
+    <section class="card" aria-labelledby="h-cov">
+      <h2 id="h-cov">Coverage checks</h2>
+      <ul class="warns" id="warns"></ul>
+    </section>
+  </section>
+
+  <!-- ================= INCIDENTS ================= -->
+  <section id="p-inc" role="tabpanel" aria-labelledby="t-inc" hidden style="flex-direction:column;gap:1rem">
+    <div class="sum3" id="inc-sum"></div>
+    <section class="card" aria-labelledby="h-inc">
+      <div class="inc-tools">
+        <h2 id="h-inc">Customer incidents</h2>
+        <button class="btn btn-primary" type="button" id="new-inc" style="min-height:44px">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Log incident</button>
+      </div>
+      <div class="seg" role="radiogroup" aria-label="Show incidents" style="width:fit-content">
+        <input type="radio" name="f" id="f-open" value="open" checked><label for="f-open">Open</label>
+        <input type="radio" name="f" id="f-res" value="resolved"><label for="f-res">Resolved</label>
+        <input type="radio" name="f" id="f-all" value="all"><label for="f-all">All</label>
+      </div>
+      <ul class="incs" id="incs"></ul>
+    </section>
+  </section>
+
+  <p class="foot-note">Concept dashboard. Staff names, sales and incidents are generated sample data; orders you place on the storefront are real (stored in your browser only).</p>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlg-h">
+  <form class="dlg" id="inc-form" method="dialog" novalidate>
+    <div class="dlg-top"><h2 id="dlg-h">Log an incident</h2>
+      <button class="x" type="button" id="dlg-x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="row two">
+      <div class="field"><label for="i-order">Order #</label><select class="input" id="i-order"></select></div>
+      <div class="field"><label for="i-type">Issue</label><select class="input" id="i-type"></select></div>
+    </div>
+    <div class="field"><label for="i-detail">What happened</label>
+      <textarea class="input" id="i-detail" placeholder="Customer called: pizza arrived 20 min late and cold." aria-describedby="i-err"></textarea>
+      <span class="err" id="i-err" hidden>Add a short note about what happened.</span></div>
+    <div class="row two">
+      <div class="field"><label for="i-res">Resolution</label><select class="input" id="i-res"></select></div>
+      <div class="field"><label for="i-amt">Refund or credit ($)</label><input class="input" id="i-amt" type="number" min="0" step="0.01" inputmode="decimal" value="0"></div>
+    </div>
+    <label class="radio" style="display:flex;align-items:center;gap:.6rem;font-weight:700"><input type="checkbox" id="i-follow" style="width:1.1rem;height:1.1rem;accent-color:var(--primary)"> Needs a follow-up call (keeps it open)</label>
+    <button class="btn btn-primary" type="submit">Save incident</button>
+  </form>
+</dialog>
+
+<script src="shop.js"></script>
+<script>
+(function(){
+  var Y = window.YS, $ = function(id){ return document.getElementById(id); };
+  var money0 = function(v){ return '$' + Math.round(v).toLocaleString('en-CA'); };
+  var money = Y.money;
+  function esc(v){ return String(v==null?'':v).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+  /* ---------- time (Toronto) ---------- */
+  function torNow(){ return new Date(new Date().toLocaleString('en-US',{timeZone:'America/Toronto'})); }
+  var now = torNow();
+  /* a business day runs past midnight: before 4 am counts as the previous day */
+  var bday = new Date(now); if (now.getHours() < 4) bday.setDate(bday.getDate()-1); bday.setHours(0,0,0,0);
+  var hourNow = now.getHours() + now.getMinutes()/60; if (now.getHours() < 4) hourNow += 24;
+  var DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], DAYL = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var CLOSE = {0:24,1:25,2:25,3:25,4:25,5:27,6:27};
+  function dayKey(d){ return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
+  function fmtH(h){ h = h%24; var x = Math.floor(h), m = Math.round((h-x)*60), ap = x>=12?'pm':'am', hh = x%12||12; return hh + (m?':'+String(m).padStart(2,'0'):'') + ' ' + ap; }
+  $('today-lbl').textContent = DAYL[bday.getDay()] + ', ' + bday.toLocaleDateString('en-CA',{month:'long',day:'numeric'});
+  function tickClock(){ $('clock').textContent = torNow().toLocaleTimeString('en-CA',{hour:'numeric',minute:'2-digit'}).replace('a.m.','am').replace('p.m.','pm'); }
+  tickClock(); setInterval(tickClock, 15000);
+
+  /* ---------- seeded sample data ---------- */
+  function rng(seed){ var s = 0; for (var i=0;i<seed.length;i++) s = (s*31 + seed.charCodeAt(i)) % 2147483647; s = s || 7; return function(){ s = s*16807 % 2147483647; return (s-1)/2147483646; }; }
+  /* hourly shape of a pizza day: lunch bump, big dinner peak, late-night tail */
+  var SHAPE = {11:.035,12:.07,13:.06,14:.035,15:.03,16:.045,17:.1,18:.14,19:.13,20:.095,21:.075,22:.06,23:.045,24:.03,25:.025,26:.015};
+  var DOWF = {0:1.05,1:.9,2:.9,3:.95,4:1,5:1.3,6:1.35};
+  function dayPlan(d){
+    var r = rng('ys'+dayKey(d)), dow = d.getDay(), total = 4300*DOWF[dow]*(0.92+r()*0.16), hours = [];
+    var close = CLOSE[dow], wsum = 0, h;
+    for (h=11; h<close; h++) wsum += SHAPE[h]||.02;
+    for (h=11; h<close; h++){ var f = total*(SHAPE[h]||.02)/wsum; hours.push({h:h, forecast:f, actual:f*(0.8+r()*0.4)}); }
+    return {date:d, dow:dow, forecast:total, hours:hours, avgDel:24+r()*7, r:r};
+  }
+  function addDays(d,n){ var x = new Date(d); x.setDate(x.getDate()+n); return x; }
+
+  var today = dayPlan(bday), lastWeek = dayPlan(addDays(bday,-7));
+  function salesSoFar(p, upTo){ return p.hours.reduce(function(s,x){ return s + (x.h+1<=upTo ? x.actual : x.h<upTo ? x.actual*(upTo-x.h) : 0); },0); }
+
+  /* sample orders for today, plus real ones from the storefront */
+  var NAMES = ['Priya','Marcus','Hannah','Daniel','Aisha','Leo','Sofia','Omar','Chloe','Ethan','Maya','Noah','Zara','Ravi','Emma','Jin','Lucas','Nadia'];
+  var POP = ['pep2','deluxe','haw','marg','bbq','meat','veg','hhranch','works','knots','wings'];
+  function sampleOrders(){
+    var r = rng('ord'+dayKey(bday)), list = [], n = 0;
+    today.hours.forEach(function(x){
+      var cnt = Math.round(x.actual/27.5);
+      for (var i=0;i<cnt;i++){
+        var t = x.h + r(); if (t > hourNow) continue;
+        var it = Y.byId[POP[Math.floor(r()*POP.length)]], q = 1 + (r()<.35?1:0), sub = it.p*q + (r()<.4?6.49:0);
+        n++;
+        list.push({id:'YS-'+(2100+n), t:t, name:NAMES[Math.floor(r()*NAMES.length)], mode:r()<.62?'delivery':'pickup', items:(q>1?q+' × ':'')+it.n+(sub>it.p*q?' + Garlic Knots':''), total:Y.r2(sub*1.13+(r()*4))});
+      }
+    });
+    return list;
+  }
+  function webOrders(){
+    return Y.orders.list().map(function(o){
+      var d = new Date(new Date(o.created).toLocaleString('en-US',{timeZone:'America/Toronto'})), h = d.getHours()+d.getMinutes()/60;
+      if (d.getHours()<4) h += 24;
+      var bd = new Date(d); if (d.getHours()<4) bd.setDate(bd.getDate()-1);
+      if (dayKey(bd)!==dayKey(bday)) return null;
+      return {id:o.id, t:h, name:o.customer.name, mode:o.mode, items:o.items.map(function(i){ return (i.qty>1?i.qty+' × ':'')+i.name; }).join(', '), total:o.totals.total, web:true, ref:o};
+    }).filter(Boolean);
+  }
+  function statusOf(o){
+    var st = Y.STAGES[o.mode], m;
+    if (o.ref){ var c = o.ref.clock; m = (c.sim + (Date.now()-c.real)/1000*c.speed)/60; }
+    else m = (hourNow - o.t)*60;
+    var cur = st[0]; st.forEach(function(s){ if (m >= s.t) cur = s; });
+    return cur;
+  }
+
+  /* ---------- staff + schedule ---------- */
+  var STAFF = [
+    {id:'s1',n:'Alex Romero',role:'Shift lead',rate:21.50},{id:'s2',n:'Brianna Okafor',role:'Shift lead',rate:21.00},
+    {id:'s3',n:'Chen Wei',role:'Shift lead',rate:20.50},{id:'s4',n:'Dev Patel',role:'Insider',rate:17.95},
+    {id:'s5',n:'Emily Tran',role:'Insider',rate:17.60},{id:'s6',n:'Farah Haddad',role:'Insider',rate:17.60},
+    {id:'s7',n:'Gabe Silva',role:'Insider',rate:18.25},{id:'s8',n:'Hiro Tanaka',role:'Insider',rate:17.60},
+    {id:'s9',n:'Isaac Mensah',role:'Driver',rate:17.60},{id:'s10',n:'Jasleen Kaur',role:'Driver',rate:17.60},
+    {id:'s11',n:'Kyle Morrison',role:'Driver',rate:17.60},{id:'s12',n:'Lina Moreau',role:'Driver',rate:17.60}
+  ];
+  var SHIFTS = {off:{l:'Off',h:0}, open:{l:'Open',t:'10:30–4:30',h:6,s:10.5,e:16.5}, mid:{l:'Mid',t:'4–10',h:6,s:16,e:22}, close:{l:'Close',t:'5–1:30',h:8.5,s:17,e:25.5}};
+  var ORDER = ['off','open','mid','close'];
+  /* template, Monday→Sunday */
+  var TEMPLATE = {
+    s1:['open','open','close','close','off','off','open'],  s2:['close','close','off','off','open','open','close'],
+    s3:['off','off','open','open','close','close','off'],   s4:['open','open','off','mid','open','off','mid'],
+    s5:['mid','off','open','open','mid','mid','off'],       s6:['close','close','off','off','close','close','off'],
+    s7:['off','mid','close','off','close','close','close'], s8:['off','off','mid','close','off','open','open'],
+    s9:['mid','off','mid','off','mid','close','close'],     s10:['close','off','close','off','close','close','off'],
+    s11:['off','mid','off','mid','off','mid','mid'],        s12:['off','close','off','close','close','off','mid']
+  };
+  var MKEY = 'ys-manager-v3';
+  function loadM(){ try { return JSON.parse(localStorage.getItem(MKEY)) || {}; } catch(e){ return {}; } }
+  function saveM(){ try { localStorage.setItem(MKEY, JSON.stringify(M)); } catch(e){} }
+  var M = loadM();
+  if (!M.sched) M.sched = JSON.parse(JSON.stringify(TEMPLATE));
+  var monday = addDays(bday, -((bday.getDay()+6)%7));
+  var week = [0,1,2,3,4,5,6].map(function(i){ return dayPlan(addDays(monday,i)); });
+  var todayIdx = (bday.getDay()+6)%7;
+  function dayLabour(i){ var hrs=0, cost=0; STAFF.forEach(function(p){ var s = SHIFTS[M.sched[p.id][i]]; hrs += s.h; cost += s.h*p.rate; }); cost *= 1.12; /* + employer costs (CPP, EI, vacation) */ return {hrs:hrs, cost:cost}; }
+  function daySales(i){ return i < todayIdx ? week[i].hours.reduce(function(s,x){return s+x.actual;},0) : i===todayIdx ? Math.max(salesSoFar(week[i],hourNow), 0) : week[i].forecast; }
+  function daySalesFull(i){ return i < todayIdx ? daySales(i) : week[i].forecast; }
+  function pctClass(p){ return p > .27 ? 'hi' : p < .22 ? 'lo' : 'ok'; }
+
+  /* ---------- overview ---------- */
+  function delta(a,b,invert){
+    if (!b) return '<small class="flat">no data</small>';
+    var d = (a-b)/b, up = d >= 0, good = invert ? !up : up;
+    return '<small class="'+(Math.abs(d)<.005?'flat':good?'up':'down')+'">'+(up?'▲ ':'▼ ')+Math.abs(d*100).toFixed(1)+'% vs last '+DAYS[bday.getDay()]+'</small>';
+  }
+  function renderKpis(){
+    var orders = allOrders(), sales = salesSoFar(today, hourNow) + webOrders().reduce(function(s,o){ return s+o.total; },0);
+    var lwSales = salesSoFar(lastWeek, hourNow), lwOrders = Math.round(lwSales/27.5);
+    var lab = dayLabour(todayIdx), labPct = lab.cost / today.forecast, avg = orders.length ? sales/orders.length : 0;
+    var del = today.avgDel;
+    $('kpis').innerHTML =
+      '<div class="kpi"><span>Sales today</span><b>'+money0(sales)+'</b>'+delta(sales,lwSales)+'</div>'+
+      '<div class="kpi"><span>Orders</span><b>'+orders.length+'</b>'+delta(orders.length,lwOrders)+'</div>'+
+      '<div class="kpi"><span>Average ticket</span><b>'+money(avg)+'</b>'+delta(avg, lwOrders?lwSales/lwOrders:0)+'</div>'+
+      '<div class="kpi'+(labPct>.27?' alert':'')+'"><span>Labour % (projected)</span><b>'+(labPct*100).toFixed(1)+'%</b><small class="'+(labPct>.27?'down':labPct<.22?'flat':'up')+'">Scheduled '+money0(lab.cost)+' · target 22–27%</small></div>'+
+      '<div class="kpi'+(del>30?' alert':'')+'"><span>Avg delivery</span><b>'+Math.round(del)+' min</b><small class="'+(del>30?'down':'up')+'">Goal under 30 min</small></div>';
+  }
+  function allOrders(){ return sampleOrders().concat(webOrders()).sort(function(a,b){ return b.t-a.t; }); }
+  var bikeIc = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 17h6l-3-7h-3M15 10h3l2 4"/></svg>';
+  var bagIc = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14l-1.5 10h-11z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>';
+  function renderOrders(){
+    var list = allOrders().slice(0, 14);
+    if (!list.length){ $('orders').innerHTML = '<li class="note">No orders yet today. The store opens at 11 am.</li>'; return; }
+    $('orders').innerHTML = list.map(function(o){
+      var s = statusOf(o);
+      return '<li class="ord"><span class="ic" title="'+o.mode+'">'+(o.mode==='delivery'?bikeIc:bagIc)+'</span>'+
+        '<span><b>'+esc(o.id)+'</b> · '+esc(o.name)+(o.web?' <span class="web">from site</span>':'')+'<small>'+esc(o.items)+' · '+fmtH(o.t)+'</small></span>'+
+        '<span><span class="amt">'+money(o.total)+'</span><br><span class="badge '+s.k+'">'+s.l+'</span></span></li>';
+    }).join('');
+  }
+
+  /* ---------- charts (hand-drawn SVG) ---------- */
+  function tipFor(el){ var t = el.querySelector('.tip'); if (!t){ t = document.createElement('div'); t.className='tip'; t.setAttribute('aria-hidden','true'); el.appendChild(t); } return t; }
+  function bindTips(el){
+    var t = tipFor(el);
+    el.querySelectorAll('[data-tip]').forEach(function(b){
+      function show(){ var r = b.getBoundingClientRect(), pr = el.getBoundingClientRect(); t.innerHTML = b.getAttribute('data-tip'); t.style.left = (r.left - pr.left + r.width/2)+'px'; t.style.top = (r.top - pr.top)+'px'; t.classList.add('on'); }
+      b.addEventListener('mouseenter', show); b.addEventListener('focus', show);
+      b.addEventListener('mouseleave', function(){ t.classList.remove('on'); }); b.addEventListener('blur', function(){ t.classList.remove('on'); });
+    });
+  }
+  function niceMax(v){ var p = Math.pow(10, Math.floor(Math.log10(v))), n = v/p; return (n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*p; }
+  function renderHour(){
+    var sm = innerWidth < 600, W = sm ? 400 : 640, H = sm ? 240 : 260, L = 44, R = 10, T = 12, B = 28, hrs = today.hours, n = hrs.length;
+    var lab = hrlyLabour(), max = niceMax(Math.max.apply(null, hrs.map(function(x){ return Math.max(x.forecast, x.actual); }))*1.05);
+    var bw = (W-L-R)/n, s = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Sales by hour today compared with forecast">';
+    for (var g=0; g<=4; g++){ var y = T + (H-T-B)*(1-g/4); s += '<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/><text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end">'+money0(max*g/4)+'</text>'; }
+    var pts = [];
+    hrs.forEach(function(x,i){
+      var x0 = L + i*bw + bw*.15, w = bw*.7, done = x.h+1 <= hourNow, partial = !done && x.h < hourNow;
+      var v = done ? x.actual : partial ? x.actual*(hourNow-x.h) : 0;
+      var fh = (H-T-B)*x.forecast/max, ah = (H-T-B)*v/max;
+      s += '<rect x="'+x0.toFixed(1)+'" y="'+(H-B-fh).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+fh.toFixed(1)+'" rx="4" fill="var(--primary-soft)" stroke="var(--primary)" stroke-dasharray="3 3" stroke-opacity=".6"/>';
+      if (ah>0) s += '<rect x="'+x0.toFixed(1)+'" y="'+(H-B-ah).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+ah.toFixed(1)+'" rx="4" fill="var(--primary)"/>';
+      s += '<rect x="'+(L+i*bw).toFixed(1)+'" y="'+T+'" width="'+bw.toFixed(1)+'" height="'+(H-T-B)+'" fill="transparent" tabindex="0" data-tip="'+fmtH(x.h)+'<br>Forecast '+money0(x.forecast)+(v?'<br>Actual '+money0(v):'')+'<br>Labour '+money0(lab[i])+'"/>';
+      if (i%(sm?3:2)===0) s += '<text x="'+(L+i*bw+bw/2).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle">'+fmtH(x.h).replace(' ','')+'</text>';
+      pts.push((L+i*bw+bw/2).toFixed(1)+','+(H-B-(H-T-B)*lab[i]/max).toFixed(1));
+    });
+    s += '<polyline points="'+pts.join(' ')+'" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
+    if (hourNow>=11 && hourNow<CLOSE[bday.getDay()]){ var nx = L + (hourNow-11)*bw; s += '<line x1="'+nx+'" x2="'+nx+'" y1="'+T+'" y2="'+(H-B)+'" stroke="var(--sauce)" stroke-width="2" stroke-dasharray="4 3"/><text x="'+(nx+4)+'" y="'+(T+10)+'" style="fill:var(--sauce)">now</text>'; }
+    $('c-hour').innerHTML = s + '</svg>'; bindTips($('c-hour'));
+  }
+  function hrlyLabour(){
+    return today.hours.map(function(x){ var c = 0; STAFF.forEach(function(p){ var sh = SHIFTS[M.sched[p.id][todayIdx]]; if (sh.h && x.h+.5 >= sh.s && x.h+.5 < sh.e) c += p.rate*1.12; }); return c; });
+  }
+  function renderWeek(){
+    var sm = innerWidth < 600, W = sm ? 460 : 1000, H = sm ? 280 : 300, L = 56, R = 44, T = 12, B = 30, n = 7;
+    var sales = week.map(function(_,i){ return daySalesFull(i); }), lab = week.map(function(_,i){ return dayLabour(i).cost; });
+    var max = niceMax(Math.max.apply(null,sales)*1.08), bw = (W-L-R)/n, pMax = .40;
+    var py = function(p){ return T + (H-T-B)*(1-p/pMax); };
+    var s = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Sales and labour percentage for each day this week">';
+    s += '<rect x="'+L+'" y="'+py(.27)+'" width="'+(W-L-R)+'" height="'+(py(.22)-py(.27))+'" fill="color-mix(in srgb,var(--basil) 14%,transparent)"/>';
+    for (var g=0; g<=4; g++){ var y = T + (H-T-B)*(1-g/4); s += '<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/><text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end">'+money0(max*g/4)+'</text><text x="'+(W-R+6)+'" y="'+(y+4)+'">'+Math.round(pMax*g/4*100)+'%</text>'; }
+    var pts = [];
+    sales.forEach(function(v,i){
+      var x0 = L + i*bw + bw*.18, w = bw*.64, h = (H-T-B)*v/max, fut = i > todayIdx, p = lab[i]/v;
+      s += '<rect x="'+x0.toFixed(1)+'" y="'+(H-B-h).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="6" fill="var(--crust)"'+(fut?' fill-opacity=".35" stroke="var(--crust)" stroke-dasharray="4 3"':'')+(i===todayIdx?' stroke="var(--ink)" stroke-width="2"':'')+'/>';
+      s += '<rect x="'+(L+i*bw).toFixed(1)+'" y="'+T+'" width="'+bw.toFixed(1)+'" height="'+(H-T-B)+'" fill="transparent" tabindex="0" data-tip="'+DAYL[week[i].dow]+(fut?' (forecast)':i===todayIdx?' (forecast for full day)':'')+'<br>Sales '+money0(v)+'<br>Labour '+money0(lab[i])+' · '+(p*100).toFixed(1)+'%"/>';
+      s += '<text x="'+(L+i*bw+bw/2).toFixed(1)+'" y="'+(H-10)+'" text-anchor="middle"'+(i===todayIdx?' style="fill:var(--ink)"':'')+'>'+DAYS[week[i].dow]+'</text>';
+      pts.push([(L+i*bw+bw/2), py(Math.min(p,pMax)), p]);
+    });
+    s += '<polyline points="'+pts.map(function(p){ return p[0].toFixed(1)+','+p[1].toFixed(1); }).join(' ')+'" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>';
+    pts.forEach(function(p){ var c = p[2]>.27?'var(--error)':p[2]<.22?'var(--warn)':'var(--basil)'; s += '<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="5" fill="'+c+'" stroke="var(--surface)" stroke-width="2"/>'; });
+    $('c-week').innerHTML = s + '</svg>'; bindTips($('c-week'));
+  }
+
+  /* ---------- schedule ---------- */
+  function renderSched(){
+    var head = '<thead><tr><th class="who" scope="col">Team member</th>' + week.map(function(d,i){ return '<th scope="col"'+(i===todayIdx?' class="today-col"':'')+'>'+DAYS[d.dow]+'<br><small class="muted">'+d.date.getDate()+'</small></th>'; }).join('') + '<th scope="col">Hours</th><th scope="col">Cost</th></tr></thead>';
+    var body = '<tbody>' + STAFF.map(function(p){
+      var hrs = 0, cells = M.sched[p.id].map(function(k,i){ var s = SHIFTS[k]; hrs += s.h;
+        return '<td'+(i===todayIdx?' class="today-col"':'')+'><button type="button" class="shift '+k+'" data-p="'+p.id+'" data-d="'+i+'" aria-label="'+p.n+', '+DAYL[week[i].dow]+': '+s.l+(s.t?' '+s.t:'')+'. Click to change.">'+s.l+(s.t?'<small>'+s.t+'</small>':'')+'</button></td>'; }).join('');
+      var over = hrs > 44;
+      return '<tr><th class="who" scope="row">'+p.n+'<small>'+p.role+' · $'+p.rate.toFixed(2)+'/h</small></th>'+cells+'<td'+(over?' style="color:var(--bad)"':'')+'><b>'+hrs+'</b>'+(over?'<br><small>overtime</small>':'')+'</td><td>'+money0(hrs*p.rate*1.12)+'</td></tr>';
+    }).join('') + '</tbody>';
+    var foot = '<tfoot><tr><th class="who" scope="row">Hours</th>' + week.map(function(_,i){ return '<td>'+dayLabour(i).hrs+'</td>'; }).join('') + '<td colspan="2"></td></tr>'+
+      '<tr><th class="who" scope="row">Labour cost</th>' + week.map(function(_,i){ return '<td>'+money0(dayLabour(i).cost)+'</td>'; }).join('') + '<td colspan="2"></td></tr>'+
+      '<tr><th class="who" scope="row">Forecast sales</th>' + week.map(function(_,i){ return '<td>'+money0(daySalesFull(i))+'</td>'; }).join('') + '<td colspan="2"></td></tr>'+
+      '<tr><th class="who" scope="row">Labour %</th>' + week.map(function(_,i){ var p = dayLabour(i).cost/daySalesFull(i); return '<td><span class="pct '+pctClass(p)+'">'+(p*100).toFixed(1)+'%</span></td>'; }).join('') + '<td colspan="2"></td></tr></tfoot>';
+    $('sched').innerHTML = head + body + foot;
+    var th = 0, tc = 0, ts = 0; week.forEach(function(_,i){ var l = dayLabour(i); th += l.hrs; tc += l.cost; ts += daySalesFull(i); });
+    $('sched-sum').innerHTML = '<div><span>Scheduled hours</span><b>'+th+'</b></div><div><span>Labour cost</span><b>'+money0(tc)+'</b></div><div><span>Week labour %</span><b class="'+(pctClass(tc/ts)==='ok'?'up':'down')+'">'+(tc/ts*100).toFixed(1)+'%</b></div>';
+    renderWarns();
+  }
+  function renderWarns(){
+    var w = [];
+    week.forEach(function(d,i){
+      var leadOpen = false, leadClose = false, drivers = 0, insidersClose = 0;
+      STAFF.forEach(function(p){ var k = M.sched[p.id][i];
+        if (p.role==='Shift lead' && k==='open') leadOpen = true;
+        if (p.role==='Shift lead' && k==='close') leadClose = true;
+        if (p.role==='Driver' && (k==='close'||k==='mid')) drivers++;
+        if (p.role==='Insider' && (k==='close'||k==='mid')) insidersClose++;
+      });
+      var need = d.dow===5||d.dow===6 ? 3 : 2, dn = DAYL[d.dow];
+      if (!leadOpen) w.push(dn+': no shift lead to open the store.');
+      if (!leadClose) w.push(dn+': no shift lead on close.');
+      if (drivers < need) w.push(dn+': only '+drivers+' driver'+(drivers===1?'':'s')+' for the dinner rush (need '+need+').');
+      if (insidersClose < 2) w.push(dn+': only '+insidersClose+' insider'+(insidersClose===1?'':'s')+' on the dinner line (need 2).');
+      var p = dayLabour(i).cost/daySalesFull(i);
+      if (p > .27) w.push(dn+': labour at '+(p*100).toFixed(1)+'%, over target. Cut a mid shift or send someone home early.');
+    });
+    STAFF.forEach(function(p){ var h = M.sched[p.id].reduce(function(s,k){ return s+SHIFTS[k].h; },0); if (h>44) w.push(p.n+' is scheduled '+h+' h, which goes into overtime (over 44 h in Ontario).'); });
+    $('warns').innerHTML = w.length ? w.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('') : '<li class="ok">Every day has shift leads on open and close, enough drivers and labour inside the target.</li>';
+  }
+  $('sched').addEventListener('click', function(e){
+    var b = e.target.closest('.shift'); if (!b) return;
+    var p = b.getAttribute('data-p'), d = +b.getAttribute('data-d');
+    M.sched[p][d] = ORDER[(ORDER.indexOf(M.sched[p][d])+1)%ORDER.length]; saveM();
+    renderSched(); renderWeek(); renderHour(); renderKpis();
+    var again = $('sched').querySelector('.shift[data-p="'+p+'"][data-d="'+d+'"]'); if (again) again.focus();
+  });
+  $('reset-sched').addEventListener('click', function(){ M.sched = JSON.parse(JSON.stringify(TEMPLATE)); saveM(); renderSched(); renderWeek(); renderHour(); renderKpis(); });
+
+  /* ---------- incidents ---------- */
+  var TYPES = ['Late delivery','Wrong item','Missing item','Cold food','Quality issue','Driver conduct','Overcharged'];
+  var RESOS = ['Full refund','Partial refund','Remake and redeliver','Credit on next order','Apology call, no charge','No action needed'];
+  if (!M.inc){
+    var r = rng('inc-seed'), d = function(n){ var h = 17+r()*5; if (n===0) h = Math.max(11.6, Math.min(h, hourNow-0.5-r())); return addDays(bday,-n).getTime() + h*3600000; };
+    M.inc = [
+      {id:1,at:d(0),order:'YS-2117',type:'Late delivery',detail:'Arrived 41 minutes after ordering. Driver had three stops on Avenue Rd.',res:'Credit on next order',amt:8,open:true},
+      {id:2,at:d(0),order:'YS-2104',type:'Missing item',detail:'Garlic knots not in the bag. Customer called the store.',res:'Remake and redeliver',amt:0,open:false},
+      {id:3,at:d(1),order:'YS-2088',type:'Wrong item',detail:'Got Hawaiian instead of Canadian. Ticket was right; made at the wrong station.',res:'Full refund',amt:24.84,open:false},
+      {id:4,at:d(2),order:'YS-2051',type:'Cold food',detail:'Pizza cold on arrival, delivery bag left open in the car.',res:'Partial refund',amt:10,open:true},
+      {id:5,at:d(4),order:'YS-2019',type:'Quality issue',detail:'Thin crust burnt on one side. Oven belt speed checked after.',res:'Remake and redeliver',amt:0,open:false},
+      {id:6,at:d(5),order:'YS-1990',type:'Overcharged',detail:'Promo code SLICE10 not applied at the counter.',res:'Partial refund',amt:2.6,open:false}
+    ];
+    saveM();
+  }
+  function fmtDay(t){ var x = new Date(t), dd = Math.round((bday - new Date(x.getFullYear(),x.getMonth(),x.getDate()))/864e5); return (dd<=0?'Today':dd===1?'Yesterday':DAYL[x.getDay()]) + ', ' + x.toLocaleTimeString('en-CA',{hour:'numeric',minute:'2-digit'}).replace('a.m.','am').replace('p.m.','pm'); }
+  function renderInc(){
+    var f = (document.querySelector('[name="f"]:checked')||{}).value || 'open';
+    var list = M.inc.slice().sort(function(a,b){ return b.at-a.at; }).filter(function(i){ return f==='all' || (f==='open') === i.open; });
+    var open = M.inc.filter(function(i){ return i.open; }).length;
+    $('open-n').textContent = open; $('open-n').hidden = !open;
+    var weekAgo = bday.getTime() - 6*864e5, wk = M.inc.filter(function(i){ return i.at >= weekAgo; });
+    var refunds = wk.reduce(function(s,i){ return s + (+i.amt||0); },0), counts = {};
+    wk.forEach(function(i){ counts[i.type] = (counts[i.type]||0)+1; });
+    var top = Object.keys(counts).sort(function(a,b){ return counts[b]-counts[a]; })[0];
+    $('inc-sum').innerHTML = '<div><span>Open</span><b class="'+(open?'down':'up')+'">'+open+'</b></div><div><span>Refunds and credits (7 days)</span><b>'+money(refunds)+'</b></div><div><span>Most common issue</span><b style="font-size:1.05rem">'+(top?esc(top)+' ('+counts[top]+')':'None')+'</b></div>';
+    $('incs').innerHTML = list.length ? list.map(function(i){
+      return '<li class="inc"><div><h3>'+esc(i.type)+' <span class="badge '+(i.open?'st-open':'st-res')+'">'+(i.open?'Open':'Resolved')+'</span></h3><span class="meta">'+esc(i.order)+' · '+fmtDay(i.at)+'</span></div>'+
+        '<div class="act"><button class="btn btn-ghost" type="button" data-toggle="'+i.id+'">'+(i.open?'Mark resolved':'Reopen')+'</button></div>'+
+        '<p>'+esc(i.detail)+'</p><span class="res">'+esc(i.res)+(+i.amt?' · '+money(+i.amt):'')+'</span></li>';
+    }).join('') : '<li class="note">'+(f==='open'?'No open incidents. Nice shift.':'Nothing here yet.')+'</li>';
+  }
+  document.querySelector('#p-inc .seg').addEventListener('change', renderInc);
+  $('incs').addEventListener('click', function(e){
+    var b = e.target.closest('[data-toggle]'); if (!b) return;
+    var id = +b.getAttribute('data-toggle'); M.inc.forEach(function(i){ if (i.id===id) i.open = !i.open; }); saveM(); renderInc();
+  });
+  var dlg = $('dlg');
+  $('i-type').innerHTML = TYPES.map(function(t){ return '<option>'+t+'</option>'; }).join('');
+  $('i-res').innerHTML = RESOS.map(function(t){ return '<option>'+t+'</option>'; }).join('');
+  $('new-inc').addEventListener('click', function(){
+    $('i-order').innerHTML = allOrders().slice(0,25).map(function(o){ return '<option value="'+esc(o.id)+'">'+esc(o.id)+' · '+esc(o.name)+' · '+fmtH(o.t)+'</option>'; }).join('') || '<option>Walk-in</option>';
+    $('inc-form').reset(); $('i-err').hidden = true; $('i-detail').removeAttribute('aria-invalid');
+    dlg.showModal(); $('i-order').focus();
+  });
+  $('dlg-x').addEventListener('click', function(){ dlg.close(); });
+  dlg.addEventListener('click', function(e){ if (e.target===dlg) dlg.close(); });
+  dlg.addEventListener('close', function(){ $('new-inc').focus(); });
+  $('inc-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var det = $('i-detail').value.trim();
+    if (det.length < 4){ $('i-err').hidden = false; $('i-detail').setAttribute('aria-invalid','true'); $('i-detail').focus(); return; }
+    M.inc.push({id:Date.now(), at:Date.now(), order:$('i-order').value, type:$('i-type').value, detail:det, res:$('i-res').value, amt:Math.max(0, parseFloat($('i-amt').value)||0), open:$('i-follow').checked});
+    saveM(); dlg.close();
+    document.getElementById($('i-follow').checked ? 'f-open' : 'f-all').checked = true; renderInc();
+  });
+
+  /* ---------- tabs ---------- */
+  var tabs = ['over','sched','inc'];
+  function show(k, focus){
+    tabs.forEach(function(t){ var on = t===k, b = $('t-'+t), p = $('p-'+t); b.setAttribute('aria-selected', on); b.tabIndex = on?0:-1; p.hidden = !on; p.style.display = on?'flex':''; if (on && focus) b.focus(); });
+    try { history.replaceState(null,'','#'+k); } catch(e){}
+  }
+  tabs.forEach(function(t,i){
+    $('t-'+t).addEventListener('click', function(){ show(t); });
+    $('t-'+t).addEventListener('keydown', function(e){
+      if (e.key==='ArrowRight'){ e.preventDefault(); show(tabs[(i+1)%3], true); }
+      if (e.key==='ArrowLeft'){ e.preventDefault(); show(tabs[(i+2)%3], true); }
+    });
+  });
+
+  renderKpis(); renderHour(); renderOrders(); renderWeek(); renderSched(); renderInc();
+  var lastSm = innerWidth < 600; addEventListener('resize', function(){ var sm = innerWidth < 600; if (sm !== lastSm){ lastSm = sm; renderHour(); renderWeek(); } });
+  show(tabs.indexOf(location.hash.slice(1))>-1 ? location.hash.slice(1) : 'over');
+  setInterval(function(){ var n = torNow(); hourNow = n.getHours()+n.getMinutes()/60; if (n.getHours()<4) hourNow += 24; renderOrders(); renderKpis(); }, 10000);
+})();
+</script>
+</body>
+</html>
